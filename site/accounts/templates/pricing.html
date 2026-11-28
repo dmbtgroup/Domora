@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pricing · Belcentra</title>
-<meta name="description" content="Belcentra pricing by building size: small, medium and large condos, users included, 3 months free and launch prices.">
+<meta name="description" content="Belcentra pricing by building size: small, medium and large condos, users included, 3 months free, launch prices for 12 months, and an estimate for your building.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
@@ -22,77 +22,143 @@
     </nav>
   </header>
 
-  <section class="pricing-hero">
-    <p class="eyebrow"><span data-en>Pricing</span><span data-fr>Tarifs</span></p>
-    <h1><span data-en>Simple pricing, sized to your building.</span><span data-fr>Des prix simples, selon la taille de votre immeuble.</span></h1>
-    <p class="lead"><span data-en>Everything included, whatever the size. You only pay extra for more people who sign in.</span><span data-fr>Tout est inclus, quelle que soit la taille. Vous payez seulement de plus pour les personnes supplémentaires qui se connectent.</span></p>
-    <span class="trial"><span data-en>First 3 months free</span><span data-fr>3 premiers mois gratuits</span></span>
-  </section>
-
-  <section class="launch">
-    <p class="offer"><span data-en>Launch offer</span><span data-fr>Offre de lancement</span></p>
-    <p class="offer-terms"><span data-en>Sign up now and keep these prices for your first year.</span><span data-fr>Inscrivez-vous maintenant et conservez ces prix pendant votre première année.</span></p>
-  </section>
-
-  <section class="tiers">
-    <article class="card tier">
-      <h2><span data-en>Small</span><span data-fr>Petite</span></h2>
-      <p class="units"><span data-en>Up to 15 units</span><span data-fr>Jusqu’à 15 unités</span></p>
-      <p class="was"><span data-en>Regular price</span><span data-fr>Prix régulier</span> <s class="amount" data-cents="2850"></s></p>
-      <p class="price"><span class="amount" data-cents="1425"></span><span class="tax">+ <span data-en>tax</span><span data-fr>taxes</span></span>
-        <small>/ <span data-en>month</span><span data-fr>mois</span></small></p>
-      <p class="included"><span data-en>5 users included</span><span data-fr>5 utilisateurs inclus</span></p>
-    </article>
-    <article class="card tier">
-      <h2><span data-en>Medium</span><span data-fr>Moyenne</span></h2>
-      <p class="units"><span data-en>16 to 50 units</span><span data-fr>16 à 50 unités</span></p>
-      <p class="was"><span data-en>Regular price</span><span data-fr>Prix régulier</span> <s class="amount" data-cents="4900"></s></p>
-      <p class="price"><span class="amount" data-cents="2450"></span><span class="tax">+ <span data-en>tax</span><span data-fr>taxes</span></span>
-        <small>/ <span data-en>month</span><span data-fr>mois</span></small></p>
-      <p class="included"><span data-en>10 users included</span><span data-fr>10 utilisateurs inclus</span></p>
-    </article>
-    <article class="card tier">
-      <h2><span data-en>Large</span><span data-fr>Grande</span></h2>
-      <p class="units"><span data-en>51 to 150 units</span><span data-fr>51 à 150 unités</span></p>
-      <p class="was"><span data-en>Regular price</span><span data-fr>Prix régulier</span> <s class="amount" data-cents="8900"></s></p>
-      <p class="price"><span class="amount" data-cents="4450"></span><span class="tax">+ <span data-en>tax</span><span data-fr>taxes</span></span>
-        <small>/ <span data-en>month</span><span data-fr>mois</span></small></p>
-      <p class="included"><span data-en>20 users included</span><span data-fr>20 utilisateurs inclus</span></p>
-    </article>
-  </section>
-  <p class="bigger"><span data-en>More than 150 units?</span><span data-fr>Plus de 150 unités?</span> <a href="mailto:sales@belcentra.com"><span data-en>Contact us</span><span data-fr>Écrivez-nous</span></a></p>
-
-  <section class="card plan" id="plan">
-    <h2><span data-en>Every size includes</span><span data-fr>Chaque taille comprend</span></h2>
-    <div class="extra">
-      <span><span data-en>Each additional user</span><span data-fr>Chaque utilisateur supplémentaire</span></span>
-      <span><s class="was-inline amount" data-cents="350"></s> <strong class="amount" data-cents="250"></strong><span class="tax">+ <span data-en>tax</span><span data-fr>taxes</span></span> / <span data-en>month</span><span data-fr>mois</span></span>
+{% macro tr(en, fr) %}<span data-en>{{ en }}</span><span data-fr>{{ fr }}</span>{% endmacro %}
+  <section class="pr-hero">
+    <p class="eyebrow">{{ tr("Pricing", "Tarifs") }}</p>
+    <h1>{{ tr("Simple pricing, sized to your building.", "Des prix simples, selon la taille de votre immeuble.") }}</h1>
+    <p class="lead">{{ tr("Everything is included, whatever the size. You only pay extra for more people who sign in.", "Tout est inclus, quelle que soit la taille. Vous payez seulement de plus pour les personnes supplémentaires qui se connectent.") }}</p>
+    <div class="pr-badges">
+      <span class="pr-badge green"><span class="dot"></span>{{ tr("First 3 months free, every feature", "3 premiers mois gratuits, toutes les fonctions") }}</span>
+      <span class="pr-badge gold">{{ tr("Launch prices locked for 12 months", "Prix de lancement garantis 12 mois") }}</span>
+      <span class="pr-badge"><span class="dot"></span>{{ tr("Month to month · No commitment", "Au mois · Sans engagement") }}</span>
     </div>
-    <p class="user-note"><span data-en>A user is anyone with their own sign-in: owners, tenants, board members, your accountant.</span><span data-fr>Un utilisateur est toute personne qui a sa propre connexion : copropriétaires, locataires, membres du conseil, votre comptable.</span></p>
-    <ul class="included-list">
-      <li><span data-en>Condo fees, payments and costs</span><span data-fr>Frais, paiements et dépenses</span></li>
-      <li><span data-en>Where the money goes, by category</span><span data-fr>Où va l’argent, par catégorie</span></li>
-      <li><span data-en>Maintenance, routine work and contractors</span><span data-fr>Entretien, travaux réguliers et entrepreneurs</span></li>
-      <li><span data-en>Weighted online votes</span><span data-fr>Votes en ligne pondérés</span></li>
-      <li><span data-en>Documents and insurance follow-up</span><span data-fr>Documents et suivi des assurances</span></li>
-      <li><span data-en>Notices to everyone, in their language</span><span data-fr>Avis à tous, dans leur langue</span></li>
-      <li><span data-en>English and French</span><span data-fr>Français et anglais</span></li>
-      <li><span data-en>Your data stored in Canada</span><span data-fr>Vos données hébergées au Canada</span></li>
-    </ul>
-    <a class="btn" href="mailto:sales@belcentra.com"><span data-en>Start your 3 free months</span><span data-fr>Commencer vos 3 mois gratuits</span></a>
   </section>
 
-  <section class="faq">
-    <h3><span data-en>Which size is my condo?</span><span data-fr>Quelle taille pour ma copropriété?</span></h3>
-    <p><span data-en>It depends on the number of units in your building. If it grows past its size, the next size applies from the following month.</span><span data-fr>Elle dépend du nombre d’unités dans votre immeuble. Si ce nombre dépasse la taille choisie, la taille suivante s’applique à partir du mois suivant.</span></p>
-    <h3><span data-en>What counts as a user?</span><span data-fr>Qu’est-ce qu’un utilisateur?</span></h3>
-    <p><span data-en>Each person with their own sign-in. People without an account, like owners you only keep in the directory, are free.</span><span data-fr>Chaque personne qui a sa propre connexion. Les personnes sans compte, comme les copropriétaires seulement inscrits au répertoire, sont gratuites.</span></p>
-    <h3><span data-en>How long do launch prices last?</span><span data-fr>Combien de temps durent les prix de lancement?</span></h3>
-    <p><span data-en>The launch offer is open now, with no end date. Every condo that signs up keeps the launch prices for 12 months from its sign-up date; after that, the regular prices apply.</span><span data-fr>L’offre de lancement est ouverte dès maintenant, sans date de fin. Chaque copropriété qui s’inscrit conserve les prix de lancement pendant 12 mois à partir de son inscription; ensuite, les prix réguliers s’appliquent.</span></p>
-    <h3><span data-en>How does the free period work?</span><span data-fr>Comment fonctionne la période gratuite?</span></h3>
-    <p><span data-en>Your first 3 months are free, with every feature. Billing starts in the fourth month, monthly, with no commitment.</span><span data-fr>Vos 3 premiers mois sont gratuits, avec toutes les fonctions. La facturation commence le quatrième mois, au mois, sans engagement.</span></p>
-    <h3><span data-en>Are taxes included?</span><span data-fr>Les taxes sont-elles incluses?</span></h3>
-    <p><span data-en>Prices are in Canadian dollars, before GST and QST.</span><span data-fr>Les prix sont en dollars canadiens, avant TPS et TVQ.</span></p>
+  <section class="card est" aria-labelledby="est-title">
+    <div class="est-head">
+      <div>
+        <h2 id="est-title">{{ tr("What would your building pay?", "Combien paierait votre immeuble?") }}</h2>
+        <p>{{ tr("Move the sliders: your size, included users and monthly price update right away.", "Déplacez les curseurs : votre taille, vos utilisateurs inclus et votre prix mensuel se mettent à jour aussitôt.") }}</p>
+      </div>
+      <span class="pr-badge gold">{{ tr("Launch offer: open now, no end date", "Offre de lancement : ouverte, sans date de fin") }}</span>
+    </div>
+    <div class="est-grid">
+      <div>
+        <div class="slider">
+          <div class="slider-top"><label for="units">{{ tr("Units in your building", "Unités dans votre immeuble") }}</label>
+            <div class="slider-val"><span id="unitsVal">32</span> <small>{{ tr("units", "unités") }}</small></div></div>
+          <input type="range" id="units" min="4" max="200" value="32" step="1">
+          <div class="slider-hint">{{ tr("Small up to 15 · Medium 16–50 · Large 51–150 · Over 150: talk to us", "Petite jusqu’à 15 · Moyenne 16 à 50 · Grande 51 à 150 · Plus de 150 : écrivez-nous") }}</div>
+        </div>
+        <div class="slider">
+          <div class="slider-top"><label for="users">{{ tr("People who will sign in", "Personnes qui se connecteront") }}</label>
+            <div class="slider-val"><span id="usersVal">10</span> <small>{{ tr("users", "utilisateurs") }}</small></div></div>
+          <input type="range" id="users" min="1" max="60" value="10" step="1">
+          <div class="slider-hint">{{ tr("Board, manager, owners, tenants, your accountant… Owners kept only in the directory are free.", "Conseil, gestionnaire, copropriétaires, locataires, votre comptable… Les copropriétaires seulement inscrits au répertoire sont gratuits.") }}</div>
+        </div>
+        <div class="custom-box" id="customBox" hidden>{{ tr("Over 150 units? Pricing is tailored: write to sales@belcentra.com and we’ll size it with you.", "Plus de 150 unités? Les prix sont sur mesure : écrivez à sales@belcentra.com et nous les établirons avec vous.") }}</div>
+      </div>
+      <div class="est-result" aria-live="polite">
+        <div class="size-line">{{ tr("Your size", "Votre taille") }}</div>
+        <div class="size-name" id="sizeName"></div>
+        <div class="est-row"><span>{{ tr("Months 1–3", "Mois 1 à 3") }}</span><b>{{ tr("$0, free", "0 $, gratuit") }}</b></div>
+        <div class="est-row"><span>{{ tr("Months 4–12 · launch price", "Mois 4 à 12 · prix de lancement") }}</span><b id="launchMonthly"></b></div>
+        <div class="est-row"><span>{{ tr("After year 1 · regular price", "Après la 1re année · prix régulier") }}</span><b id="regMonthly"></b></div>
+        <div class="est-row total"><span>{{ tr("Your whole first year", "Votre première année complète") }}</span><b id="year1"></b></div>
+        <div class="est-row"><span>{{ tr("Per unit, per month (launch)", "Par unité, par mois (lancement)") }}</span><b id="perUnit"></b></div>
+        <p class="est-note" id="breakdown"></p>
+        <p class="est-note">{{ tr("Prices in Canadian dollars, before GST and QST, which are added to your invoice.", "Prix en dollars canadiens, avant TPS et TVQ, qui s’ajoutent à votre facture.") }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pr-section" aria-labelledby="sizes-title">
+    <div class="pr-head">
+      <h2 id="sizes-title">{{ tr("Three sizes. One price promise.", "Trois tailles. Une promesse de prix.") }}</h2>
+      <p>{{ tr("Sign up now and keep the launch price for 12 months from your sign-up date. Regular prices only apply after that year.", "Inscrivez-vous maintenant et conservez le prix de lancement pendant 12 mois à partir de votre inscription. Les prix réguliers s’appliquent seulement après cette année.") }}</p>
+    </div>
+    <div class="sizes">
+{% for key, en, fr, uen, ufr, reg, now, users, pen, pfr in [
+  ("small", "Small", "Petite", "Up to 15 units", "Jusqu’à 15 unités", 2850, 1425, 5, "That’s <b>under $1 per unit</b> per month at 15 units.", "C’est <b>moins de 1 $ par unité</b> par mois à 15 unités."),
+  ("medium", "Medium", "Moyenne", "16 to 50 units", "16 à 50 unités", 4900, 2450, 10, "That’s <b>about $0.49 to $1.53 per unit</b> per month, depending on your size.", "C’est <b>environ 0,49 $ à 1,53 $ par unité</b> par mois, selon votre taille."),
+  ("large", "Large", "Grande", "51 to 150 units", "51 à 150 unités", 8900, 4450, 20, "That’s <b>as low as $0.30 per unit</b> per month at 150 units.", "C’est <b>aussi peu que 0,30 $ par unité</b> par mois à 150 unités.")] %}
+      <article class="card size{{ ' featured' if key == 'medium' }}">
+        {% if key == 'medium' %}<span class="size-tag">{{ tr("MID-SIZE BUILDINGS", "IMMEUBLES DE TAILLE MOYENNE") }}</span>{% endif %}
+        <h3>{{ tr(en, fr) }}</h3>
+        <div class="units">{{ tr(uen, ufr) }}</div>
+        <div class="reg">{{ tr("Regular price", "Prix régulier") }} <s class="amount" data-cents="{{ reg }}"></s></div>
+        <div class="big"><span class="amount" data-cents="{{ now }}"></span><span class="per">{{ tr("+ tax / month", "+ taxes / mois") }}</span></div>
+        <span class="save">{{ tr("Save 50% for 12 months", "Économisez 50 % pendant 12 mois") }}</span>
+        <ul>
+          <li><span><b>{{ users }}</b> {{ tr("users included", "utilisateurs inclus") }}</span></li>
+          <li>{{ tr("Every feature included", "Toutes les fonctions incluses") }}</li>
+          <li>{{ tr("Extra users: $2.50 + tax / month each", "Utilisateurs en plus : 2,50 $ + taxes / mois chacun") }}</li>
+        </ul>
+        <div class="per-unit"><span data-en>{{ pen|safe }}</span><span data-fr>{{ pfr|safe }}</span></div>
+        <a class="cta" href="mailto:sales@belcentra.com?subject=Belcentra%20-%20{{ en }}">{{ tr("Start your 3 free months", "Commencer vos 3 mois gratuits") }}</a>
+      </article>
+{% endfor %}
+    </div>
+    <p class="more-units">{{ tr("More than 150 units?", "Plus de 150 unités?") }} <a href="mailto:sales@belcentra.com">{{ tr("Contact us", "Écrivez-nous") }}</a> · <a href="tel:+16478739585">+1 647 873 9585</a></p>
+  </section>
+
+  <section class="pr-section" aria-labelledby="year-title">
+    <div class="pr-head">
+      <h2 id="year-title">{{ tr("How your first year works", "Comment se passe votre première année") }}</h2>
+      <p>{{ tr("No deadline to sign up, no commitment, and the price path is clear from day one.", "Aucune date limite pour s’inscrire, aucun engagement, et le parcours de prix est clair dès le premier jour.") }}</p>
+    </div>
+    <div class="timeline">
+      <div class="tl free"><div class="when">{{ tr("Months 1–3", "Mois 1 à 3") }}</div><div class="what">{{ tr("$0, completely free", "0 $, entièrement gratuit") }}</div>
+        <p>{{ tr("Every feature. Set up your building, invite your board and do real work, with nothing to lose.", "Toutes les fonctions. Configurez votre immeuble, invitez votre conseil et faites du vrai travail, sans rien à perdre.") }}</p></div>
+      <div class="tl launch"><div class="when">{{ tr("Months 4–12", "Mois 4 à 12") }}</div><div class="what">{{ tr("Launch price, locked in", "Prix de lancement, garanti") }}</div>
+        <p>{{ tr("Billing starts in month 4, month to month. Your launch price is guaranteed for 12 months from sign-up.", "La facturation commence au 4e mois, au mois. Votre prix de lancement est garanti pendant 12 mois à partir de l’inscription.") }}</p></div>
+      <div class="tl"><div class="when">{{ tr("Month 13 onward", "À partir du 13e mois") }}</div><div class="what">{{ tr("Regular price", "Prix régulier") }}</div>
+        <p>{{ tr("Only after your first year does the regular price apply: $28.50, $49 or $89 by size, plus any extra users.", "Le prix régulier s’applique seulement après votre première année : 28,50 $, 49 $ ou 89 $ selon la taille, plus les utilisateurs supplémentaires.") }}</p></div>
+    </div>
+  </section>
+
+  <section class="pr-section" aria-labelledby="incl-title">
+    <div class="pr-head">
+      <h2 id="incl-title">{{ tr("Every size includes everything", "Chaque taille comprend tout") }}</h2>
+      <p>{{ tr("No feature tiers, no upsells. The size only changes how many units and sign-ins are included.", "Aucun palier de fonctions, aucune vente incitative. La taille change seulement le nombre d’unités et de connexions incluses.") }}</p>
+    </div>
+    <div class="card everything">
+      <div class="extra-user">
+        <div class="l">{{ tr("Each additional user", "Chaque utilisateur supplémentaire") }}<small>{{ tr("Anyone with their own sign-in: owners, tenants, board members, your accountant.", "Toute personne qui a sa propre connexion : copropriétaires, locataires, membres du conseil, votre comptable.") }}</small></div>
+        <div class="r"><s class="amount" data-cents="350"></s><b class="amount" data-cents="250"></b> <span class="per">{{ tr("+ tax / month", "+ taxes / mois") }}</span></div>
+      </div>
+      <ul class="feat-grid">
+        <li>{{ tr("Condo fees, payments and costs", "Frais, paiements et dépenses") }}</li>
+        <li>{{ tr("Documents and insurance follow-up", "Documents et suivi des assurances") }}</li>
+        <li>{{ tr("Where the money goes, by category", "Où va l’argent, par catégorie") }}</li>
+        <li>{{ tr("Notices to everyone, in their language", "Avis à tous, dans leur langue") }}</li>
+        <li>{{ tr("Maintenance, routine work and contractors", "Entretien, travaux réguliers et entrepreneurs") }}</li>
+        <li>{{ tr("English and French", "Français et anglais") }}</li>
+        <li>{{ tr("Weighted online votes", "Votes en ligne pondérés") }}</li>
+        <li>{{ tr("Your data stored in Canada", "Vos données hébergées au Canada") }}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pr-section" aria-labelledby="faq-title">
+    <div class="pr-head"><h2 id="faq-title">{{ tr("Questions, answered plainly", "Des questions, des réponses claires") }}</h2></div>
+    <div class="faq-list">
+{% for qen, qfr, aen, afr in [
+  ("Which size is my condo?", "Quelle taille pour ma copropriété?", "It depends on the number of units in your building. If it grows past its size, the next size applies from the following month.", "Elle dépend du nombre d’unités dans votre immeuble. Si ce nombre dépasse la taille choisie, la taille suivante s’applique à partir du mois suivant."),
+  ("What counts as a user?", "Qu’est-ce qu’un utilisateur?", "You only pay for the people who sign in. Anyone with their own sign-in (a board member, an owner, a tenant, your accountant) counts as one user. Owners you only keep in the directory, without an account, are free.", "Vous payez seulement pour les personnes qui se connectent. Toute personne qui a sa propre connexion (un membre du conseil, un copropriétaire, un locataire, votre comptable) compte pour un utilisateur. Les copropriétaires seulement inscrits au répertoire, sans compte, sont gratuits."),
+  ("How long do launch prices last?", "Combien de temps durent les prix de lancement?", "There’s no deadline: the launch offer is open now. Once you sign up, your launch price is locked for 12 months from your sign-up date. Regular prices only apply after that year.", "Il n’y a pas de date limite : l’offre de lancement est ouverte dès maintenant. Une fois inscrit, votre prix de lancement est garanti pendant 12 mois à partir de votre inscription. Les prix réguliers s’appliquent seulement après cette année."),
+  ("How does the free period work?", "Comment fonctionne la période gratuite?", "Your first 3 months are free, with every feature. Billing starts in the fourth month, month to month, with no commitment.", "Vos 3 premiers mois sont gratuits, avec toutes les fonctions. La facturation commence au quatrième mois, au mois, sans engagement."),
+  ("Are taxes included?", "Les taxes sont-elles incluses?", "Prices are in Canadian dollars, before GST and QST. Taxes are added to your invoice.", "Les prix sont en dollars canadiens, avant TPS et TVQ. Les taxes s’ajoutent à votre facture.")] %}
+      <details class="faq"{% if loop.index == 2 %} open{% endif %}><summary>{{ tr(qen, qfr) }}</summary><p>{{ tr(aen, afr) }}</p></details>
+{% endfor %}
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <h2>{{ tr("Start now: your first 3 months are free.", "Commencez maintenant : vos 3 premiers mois sont gratuits.") }}</h2>
+    <p>{{ tr("Tell us about your condo and we’ll set up its own portal. Billing only starts in month four, with no commitment.", "Parlez-nous de votre copropriété et nous créerons son propre portail. La facturation commence seulement au quatrième mois, sans engagement.") }}</p>
+    <a class="btn" href="mailto:sales@belcentra.com">{{ tr("Start your 3 free months", "Commencer vos 3 mois gratuits") }}</a>
+    <a class="btn ghost" href="/sign-in">{{ tr("Sign in", "Connexion") }}</a>
   </section>
 
   {% include "_footer.html" %}
@@ -100,13 +166,51 @@
 <script src="/site.js"></script>
 <script>
 (function () {
-  function money(dollars) {
-    var fr = document.documentElement.lang === "fr", opts = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-    return fr ? dollars.toLocaleString("fr-CA", opts) + " $" : "$" + dollars.toLocaleString("en-CA", opts);
+  var SIZES = [{ key: "small", max: 15, launch: 14.25, reg: 28.50, included: 5 },
+               { key: "medium", max: 50, launch: 24.50, reg: 49.00, included: 10 },
+               { key: "large", max: 150, launch: 44.50, reg: 89.00, included: 20 }];
+  var EXTRA_LAUNCH = 2.50, EXTRA_REG = 3.50;
+  var TEXT = {
+    en: { names: { small: "Small, up to 15 units", medium: "Medium, 16 to 50 units", large: "Large, 51 to 150 units", custom: "Over 150 units, custom" },
+          month: "/ month",
+          custom: "Custom size: we’ll set the base price and extra users with you.",
+          within: function (s) { return "Includes " + s.included + " users: you’re within that number, so no extra-user charge."; },
+          extra: function (s, users, extra) { return "Includes " + s.included + " users. You chose " + users + ", so " + extra + " extra × " + money(EXTRA_LAUNCH) + " = " + money(extra * EXTRA_LAUNCH) + " / month on top of the " + money(s.launch) + " base."; } },
+    fr: { names: { small: "Petite, jusqu’à 15 unités", medium: "Moyenne, 16 à 50 unités", large: "Grande, 51 à 150 unités", custom: "Plus de 150 unités, sur mesure" },
+          month: "/ mois",
+          custom: "Taille sur mesure : nous établirons le prix de base et les utilisateurs supplémentaires avec vous.",
+          within: function (s) { return "Comprend " + s.included + " utilisateurs : vous êtes dans ce nombre, donc aucun frais supplémentaire."; },
+          extra: function (s, users, extra) { return "Comprend " + s.included + " utilisateurs. Vous en avez choisi " + users + ", donc " + extra + " de plus × " + money(EXTRA_LAUNCH) + " = " + money(extra * EXTRA_LAUNCH) + " / mois en plus de la base de " + money(s.launch) + "."; } }
+  };
+  function fr() { return document.documentElement.lang === "fr"; }
+  function money(d) {
+    var o = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+    return fr() ? d.toLocaleString("fr-CA", o) + " $" : "$" + d.toLocaleString("en-CA", o);
   }
-  function render() {
-    document.querySelectorAll(".amount").forEach(function (el) { el.textContent = money(+el.dataset.cents / 100); });
+  function $(id) { return document.getElementById(id); }
+  function estimate() {
+    var t = TEXT[fr() ? "fr" : "en"], units = +$("units").value, users = +$("users").value;
+    $("unitsVal").textContent = units; $("usersVal").textContent = users;
+    var s = SIZES.filter(function (x) { return units <= x.max; })[0];
+    $("customBox").hidden = !!s;
+    if (!s) {
+      $("sizeName").textContent = t.names.custom;
+      ["launchMonthly", "regMonthly", "year1", "perUnit"].forEach(function (id) { $(id).textContent = "—"; });
+      $("breakdown").textContent = t.custom;
+      return;
+    }
+    var extra = Math.max(0, users - s.included), launch = s.launch + extra * EXTRA_LAUNCH, reg = s.reg + extra * EXTRA_REG;
+    $("sizeName").textContent = t.names[s.key];
+    $("launchMonthly").textContent = money(launch) + " " + t.month;
+    $("regMonthly").textContent = money(reg) + " " + t.month;
+    $("year1").textContent = money(launch * 9);  // 3 free months, then 9 at the launch price
+    $("perUnit").textContent = money(launch / units);
+    $("breakdown").textContent = extra ? t.extra(s, users, extra) : t.within(s);
   }
+  function amounts() { document.querySelectorAll(".amount").forEach(function (el) { el.textContent = money(+el.dataset.cents / 100); }); }
+  function render() { amounts(); estimate(); }
+  $("units").addEventListener("input", estimate);
+  $("users").addEventListener("input", estimate);
   document.addEventListener("langchange", render);
   render();
 })();
