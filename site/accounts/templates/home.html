@@ -1,50 +1,28 @@
-<!doctype html>
-<html lang="en" data-title-en="Belcentra · Property management, reimagined." data-title-fr="Belcentra · La gestion immobilière, réinventée.">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Belcentra · Property management, reimagined.</title>
-<meta name="description" content="Belcentra: a modern platform for smarter condominium management.">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta property="og:title" content="Belcentra">
-<meta property="og:description" content="A modern platform for smarter condominium management.">
-<link rel="stylesheet" href="/site.css">
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <a class="brand" href="/"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="/logo-anim.webp" type="image/webp"><img src="/logo.png" alt=""></picture><span><strong>BELCENTRA</strong></span></a>
-    <nav class="nav">
-    <a class="navlink" href="/pricing"><span data-en>Pricing</span><span data-fr>Tarifs</span></a>
-    <a class="navlink" href="/sign-in"><span data-en>Sign in</span><span data-fr>Connexion</span></a>
-    <div class="lang" role="group" aria-label="Language / Langue">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button>
-    </div>
-    </nav>
-  </header>
-
-{% macro tr(en, fr) %}<span data-en>{{ en }}</span><span data-fr>{{ fr }}</span>{% endmacro %}
-{% macro shot(src, en, fr, bar=True) %}<figure class="shot">{% if bar %}<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>{% endif %}<img src="/home/{{ src }}.webp" alt="{{ en }}" data-alt-fr="{{ fr }}" loading="lazy"></figure>{% endmacro %}
+{% extends "public.html" %}
+{% block structured %}
+<script type="application/ld+json">{{ structured|tojson }}</script>
+{% endblock %}
+{% block content %}
+{% macro shot(src, en, fr, bar=True) %}<figure class="shot">{% if bar %}<div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>{% endif %}<img src="/home/{{ src }}.webp" alt="{{ fr if lang == 'fr' else en }}" loading="lazy" width="1400"></figure>{% endmacro %}
   <section class="h-hero">
     <div>
-      <p class="eyebrow">{{ tr("Property management, reimagined.", "La gestion immobilière, réinventée.") }}</p>
-      <h1><span data-en>Your building,<br><span class="accent">all in one place.</span></span><span data-fr>Votre immeuble,<br><span class="accent">tout au même endroit.</span></span></h1>
-      <p class="lead">{{ tr("Condo fees, payments, repairs, documents and votes for owners, residents and the board, in English and French, on any device.", "Frais de copropriété, paiements, réparations, documents et votes pour les copropriétaires, les résidents et le conseil, en français et en anglais, sur tous les appareils.") }}</p>
-      <div class="h-actions"><a class="h-btn" href="#demo">{{ tr("Try the demo", "Essayer la démo") }}</a><a class="h-btn ghost" href="/pricing">{{ tr("See pricing", "Voir les tarifs") }}</a></div>
+      <p class="eyebrow">{{ t("Property management, reimagined.", "La gestion immobilière, réinventée.") }}</p>
+      <h1>{% if lang == 'fr' %}Votre immeuble,<br><span class="accent">tout au même endroit.</span>{% else %}Your building,<br><span class="accent">all in one place.</span>{% endif %}</h1>
+      <p class="lead">{{ t("Condo fees, payments, repairs, documents and votes for owners, residents and the board, in English and French, on any device.", "Frais de copropriété, paiements, réparations, documents et votes pour les copropriétaires, les résidents et le conseil, en français et en anglais, sur tous les appareils.") }}</p>
+      <div class="h-actions"><a class="h-btn" href="#demo">{{ t("Try the demo", "Essayer la démo") }}</a><a class="h-btn ghost" href="{{ link.pricing }}">{{ t("See pricing", "Voir les tarifs") }}</a></div>
     </div>
     {{ shot("dash", "The management dashboard", "Le tableau de bord de gestion") }}
   </section>
 
   <section class="h-block">
     <div class="h-text">
-      <p class="eyebrow">{{ tr("Dashboards and financial performance", "Tableaux de bord et performance financière") }}</p>
-      <h2>{{ tr("Know where your building stands, at a glance.", "Sachez où en est votre immeuble, d’un coup d’œil.") }}</h2>
-      <p>{{ tr("The dashboard opens on what matters: where the money went this year, outstanding dues, units with a balance, open repairs and insurance to follow up. Every number links to the details behind it.", "Le tableau de bord s’ouvre sur l’essentiel : où est allé l’argent cette année, les frais impayés, les unités avec un solde, les réparations en cours et les assurances à suivre. Chaque chiffre mène aux détails.") }}</p>
+      <p class="eyebrow">{{ t("Dashboards and financial performance", "Tableaux de bord et performance financière") }}</p>
+      <h2>{{ t("Know where your building stands, at a glance.", "Sachez où en est votre immeuble, d’un coup d’œil.") }}</h2>
+      <p>{{ t("The dashboard opens on what matters: where the money went this year, outstanding dues, units with a balance, open repairs and insurance to follow up. Every number links to the details behind it.", "Le tableau de bord s’ouvre sur l’essentiel : où est allé l’argent cette année, les frais impayés, les unités avec un solde, les réparations en cours et les assurances à suivre. Chaque chiffre mène aux détails.") }}</p>
       <ul>
-        <li>{{ tr("Balances for every unit, always up to date", "Le solde de chaque unité, toujours à jour") }}</li>
-        <li>{{ tr("Income, costs and the bank balance side by side", "Revenus, dépenses et solde bancaire côte à côte") }}</li>
-        <li>{{ tr("Compared with last year, category by category", "Comparé à l’an dernier, catégorie par catégorie") }}</li>
+        <li>{{ t("Balances for every unit, always up to date", "Le solde de chaque unité, toujours à jour") }}</li>
+        <li>{{ t("Income, costs and the bank balance side by side", "Revenus, dépenses et solde bancaire côte à côte") }}</li>
+        <li>{{ t("Compared with last year, category by category", "Comparé à l’an dernier, catégorie par catégorie") }}</li>
       </ul>
     </div>
     {{ shot("dash-money", "Where the money went, dues and open requests", "Où va l’argent, frais impayés et demandes ouvertes") }}
@@ -52,22 +30,22 @@
 
   <section class="h-block flip">
     <div class="h-text">
-      <p class="eyebrow">{{ tr("Performance", "Performance") }}</p>
-      <h2>{{ tr("See exactly where the money goes.", "Voyez exactement où va l’argent.") }}</h2>
-      <p>{{ tr("Every cost is sorted by category, so the board and owners see at a glance what weighs most in the budget: insurance, maintenance, repairs, utilities. Click a category to see every cost behind it, for the year or the last 12 months.", "Chaque dépense est classée par catégorie : le conseil et les copropriétaires voient d’un coup d’œil ce qui pèse le plus dans le budget, comme les assurances, l’entretien, les réparations et les services publics. Cliquez sur une catégorie pour voir chaque dépense, pour l’année ou les 12 derniers mois.") }}</p>
+      <p class="eyebrow">{{ t("Performance", "Performance") }}</p>
+      <h2>{{ t("See exactly where the money goes.", "Voyez exactement où va l’argent.") }}</h2>
+      <p>{{ t("Every cost is sorted by category, so the board and owners see at a glance what weighs most in the budget: insurance, maintenance, repairs, utilities. Click a category to see every cost behind it, for the year or the last 12 months.", "Chaque dépense est classée par catégorie : le conseil et les copropriétaires voient d’un coup d’œil ce qui pèse le plus dans le budget, comme les assurances, l’entretien, les réparations et les services publics. Cliquez sur une catégorie pour voir chaque dépense, pour l’année ou les 12 derniers mois.") }}</p>
     </div>
     {{ shot("perf-cats", "Costs by category", "Dépenses par catégorie") }}
   </section>
 
   <section class="h-block">
     <div class="h-text">
-      <p class="eyebrow">{{ tr("Communications and notifications", "Communications et notifications") }}</p>
-      <h2>{{ tr("Everyone hears about it, in their own language.", "Tout le monde est informé, dans sa langue.") }}</h2>
-      <p>{{ tr("Post a notice and every resident sees it, in English or French. Pin what matters, like the annual meeting. New votes, repair updates and payments arrive as notifications, so nobody misses a deadline.", "Publiez un avis et chaque résident le voit, en français ou en anglais. Épinglez l’essentiel, comme l’assemblée annuelle. Les nouveaux votes, le suivi des réparations et les paiements arrivent en notifications : personne ne manque une échéance.") }}</p>
+      <p class="eyebrow">{{ t("Communications and notifications", "Communications et notifications") }}</p>
+      <h2>{{ t("Everyone hears about it, in their own language.", "Tout le monde est informé, dans sa langue.") }}</h2>
+      <p>{{ t("Post a notice and every resident sees it, in English or French. Pin what matters, like the annual meeting. New votes, repair updates and payments arrive as notifications, so nobody misses a deadline.", "Publiez un avis et chaque résident le voit, en français ou en anglais. Épinglez l’essentiel, comme l’assemblée annuelle. Les nouveaux votes, le suivi des réparations et les paiements arrivent en notifications : personne ne manque une échéance.") }}</p>
       <ul>
-        <li>{{ tr("Notices to the whole building, pinned when needed", "Des avis à tout l’immeuble, épinglés au besoin") }}</li>
-        <li>{{ tr("Notifications for votes, repairs and payments", "Des notifications pour les votes, les réparations et les paiements") }}</li>
-        <li>{{ tr("Each person reads in their own language", "Chacun lit dans sa langue") }}</li>
+        <li>{{ t("Notices to the whole building, pinned when needed", "Des avis à tout l’immeuble, épinglés au besoin") }}</li>
+        <li>{{ t("Notifications for votes, repairs and payments", "Des notifications pour les votes, les réparations et les paiements") }}</li>
+        <li>{{ t("Each person reads in their own language", "Chacun lit dans sa langue") }}</li>
       </ul>
     </div>
     <div class="stack">
@@ -77,47 +55,46 @@
   </section>
 
   <section class="also">
-    <div><h3>{{ tr("Maintenance", "Entretien") }}</h3><p>{{ tr("Requests, routine work, contractors and quotes, from report to invoice.", "Demandes, entretien régulier, entrepreneurs et soumissions, du signalement à la facture.") }}</p></div>
-    <div><h3>{{ tr("Weighted votes", "Votes pondérés") }}</h3><p>{{ tr("Online votes counted by ownership share, with a clear result.", "Des votes en ligne comptés selon la quote-part, avec un résultat clair.") }}</p></div>
-    <div><h3>{{ tr("Documents", "Documents") }}</h3><p>{{ tr("Minutes, budgets, insurance and plans, shared with the right people.", "Procès-verbaux, budgets, assurances et plans, partagés avec les bonnes personnes.") }}</p></div>
-    <div><h3>{{ tr("Your data in Canada", "Vos données au Canada") }}</h3><p>{{ tr("Hosted in Montréal, with two-step sign-in for the board.", "Hébergées à Montréal, avec connexion en deux étapes pour le conseil.") }}</p></div>
+    <div><h3>{{ t("Maintenance", "Entretien") }}</h3><p>{{ t("Requests, routine work, contractors and quotes, from report to invoice.", "Demandes, entretien régulier, entrepreneurs et soumissions, du signalement à la facture.") }}</p></div>
+    <div><h3>{{ t("Weighted votes", "Votes pondérés") }}</h3><p>{{ t("Online votes counted by ownership share, with a clear result.", "Des votes en ligne comptés selon la quote-part, avec un résultat clair.") }}</p></div>
+    <div><h3>{{ t("Documents", "Documents") }}</h3><p>{{ t("Minutes, budgets, insurance and plans, shared with the right people.", "Procès-verbaux, budgets, assurances et plans, partagés avec les bonnes personnes.") }}</p></div>
+    <div><h3>{{ t("Your data in Canada", "Vos données au Canada") }}</h3><p>{{ t("Hosted in Montréal, with two-step sign-in for the board.", "Hébergées à Montréal, avec connexion en deux étapes pour le conseil.") }}</p></div>
   </section>
 
   <section class="demo-panel" id="demo">
     <div>
-      <p class="eyebrow">{{ tr("Try the demo", "Essayer la démo") }}</p>
-      <h2>{{ tr("Step inside a real building.", "Entrez dans un vrai immeuble.") }}</h2>
-      <p>{{ tr("Les Jardins du Parc is a made-up condo with everything filled in. Choose who you want to be and sign in: look around, post a notice, open a request, vote.", "Les Jardins du Parc est une copropriété fictive où tout est déjà rempli. Choisissez qui vous voulez être et connectez-vous : explorez, publiez un avis, ouvrez une demande, votez.") }}</p>
+      <p class="eyebrow">{{ t("Try the demo", "Essayer la démo") }}</p>
+      <h2>{{ t("Step inside a real building.", "Entrez dans un vrai immeuble.") }}</h2>
+      <p>{{ t("Les Jardins du Parc is a made-up condo with everything filled in. Choose who you want to be and sign in: look around, post a notice, open a request, vote.", "Les Jardins du Parc est une copropriété fictive où tout est déjà rempli. Choisissez qui vous voulez être et connectez-vous : explorez, publiez un avis, ouvrez une demande, votez.") }}</p>
     </div>
     <form class="demo-card" method="get" action="https://demo.belcentra.com/demo/start">
-      <div class="who"><img src="/logo.png" alt=""><span><b>Les Jardins du Parc</b><small>{{ tr("Demo", "Démo") }}</small></span></div>
-      <input type="hidden" name="lang" value="en">
-      <label>{{ tr("Sign in as", "Se connecter en tant que") }}
+      <div class="who"><img src="/logo.png" alt=""><span><b>Les Jardins du Parc</b><small>{{ t("Demo", "Démo") }}</small></span></div>
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <label>{{ t("Sign in as", "Se connecter en tant que") }}
         <select name="role" id="demo-role">
-          <option value="president" data-email="conseil@jardinsduparc.example" data-en="Board president · Sophie Lavoie" data-fr="Présidente du conseil · Sophie Lavoie">Board president · Sophie Lavoie</option>
-          <option value="treasurer" data-email="marc.gagnon@demo.example" data-en="Owner and treasurer · Marc Gagnon" data-fr="Copropriétaire et trésorier · Marc Gagnon">Owner and treasurer · Marc Gagnon</option>
-          <option value="owner" data-email="isabelle.cote@demo.example" data-en="Owner · Isabelle Côté" data-fr="Copropriétaire · Isabelle Côté" selected>Owner · Isabelle Côté</option>
-          <option value="tenant" data-email="locataire@demo.example" data-en="Tenant · Thomas Pelletier" data-fr="Locataire · Thomas Pelletier">Tenant · Thomas Pelletier</option>
+          <option value="president" data-email="conseil@jardinsduparc.example" data-en="Board president · Sophie Lavoie" data-fr="Présidente du conseil · Sophie Lavoie">{{ t("Board president · Sophie Lavoie", "Présidente du conseil · Sophie Lavoie") }}</option>
+          <option value="treasurer" data-email="marc.gagnon@demo.example" data-en="Owner and treasurer · Marc Gagnon" data-fr="Copropriétaire et trésorier · Marc Gagnon">{{ t("Owner and treasurer · Marc Gagnon", "Copropriétaire et trésorier · Marc Gagnon") }}</option>
+          <option value="owner" data-email="isabelle.cote@demo.example" data-en="Owner · Isabelle Côté" data-fr="Copropriétaire · Isabelle Côté" selected>{{ t("Owner · Isabelle Côté", "Copropriétaire · Isabelle Côté") }}</option>
+          <option value="tenant" data-email="locataire@demo.example" data-en="Tenant · Thomas Pelletier" data-fr="Locataire · Thomas Pelletier">{{ t("Tenant · Thomas Pelletier", "Locataire · Thomas Pelletier") }}</option>
         </select></label>
-      <label>{{ tr("Email", "Courriel") }}<input id="demo-email" readonly value="isabelle.cote@demo.example" aria-readonly="true"></label>
-      <label>{{ tr("Password", "Mot de passe") }}<input type="password" readonly value="demodemo" aria-readonly="true" tabindex="-1"></label>
-      <button>{{ tr("Sign in to the demo", "Se connecter à la démo") }}</button>
+      <label>{{ t("Email", "Courriel") }}<input id="demo-email" readonly value="isabelle.cote@demo.example" aria-readonly="true"></label>
+      <label>{{ t("Password", "Mot de passe") }}<input type="password" readonly value="demodemo" aria-readonly="true" tabindex="-1"></label>
+      <button>{{ t("Sign in to the demo", "Se connecter à la démo") }}</button>
     </form>
   </section>
 
   <section class="contact" id="contact">
-    <h2>{{ tr("Want Belcentra for your building?", "Belcentra pour votre immeuble?") }}</h2>
-    <p>{{ tr("Tell us about your condo and we'll set up its own portal.", "Parlez-nous de votre copropriété et nous créerons son propre portail.") }} <a href="/pricing">{{ tr("See pricing →", "Voir les tarifs →") }}</a></p>
+    <h2>{{ t("Want Belcentra for your building?", "Belcentra pour votre immeuble?") }}</h2>
+    <p>{{ t("Tell us about your condo and we'll set up its own portal.", "Parlez-nous de votre copropriété et nous créerons son propre portail.") }} <a href="{{ link.pricing }}">{{ t("See pricing →", "Voir les tarifs →") }}</a></p>
     <div class="contact-grid">
-      <a href="mailto:sales@belcentra.com"><small data-en>Sales</small><small data-fr>Ventes</small>sales@belcentra.com</a>
+      <a href="mailto:sales@belcentra.com"><small>{{ t("Sales", "Ventes") }}</small>sales@belcentra.com</a>
       <a href="mailto:support@belcentra.com"><small>Support</small>support@belcentra.com</a>
-      <a href="tel:+16478739585"><small data-en>Phone</small><small data-fr>Téléphone</small>+1 647 873 9585</a>
+      <a href="tel:+16478739585"><small>{{ t("Phone", "Téléphone") }}</small>+1 647 873 9585</a>
     </div>
   </section>
 
-  {% include "_footer.html" %}
-</div>
-<script src="/site.js"></script>
+{% endblock %}
+{% block scripts %}
 <script>
 (function () {
   var role = document.getElementById("demo-role"), email = document.getElementById("demo-email"),
@@ -127,15 +104,10 @@
     lang.value = fr ? "fr" : "en";
     [].forEach.call(role.options, function (o) { o.textContent = fr ? o.dataset.fr : o.dataset.en; });
     email.value = role.options[role.selectedIndex].dataset.email;
-    document.querySelectorAll("img[data-alt-fr]").forEach(function (img) {
-      img.dataset.altEn = img.dataset.altEn || img.alt;
-      img.alt = fr ? img.dataset.altFr : img.dataset.altEn;
-    });
   }
   role.addEventListener("change", sync);
   document.addEventListener("langchange", sync);
   sync();
 })();
 </script>
-</body>
-</html>
+{% endblock %}

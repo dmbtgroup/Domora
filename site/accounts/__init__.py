@@ -38,7 +38,12 @@ def _engine_options(url, serverless):
 
 
 def t(en, fr):
-    """Both languages; the page shows the visitor's (see static/site.js)."""
+    """Public pages have one language per address (g.page_lang): just that text, for search engines too.
+    Elsewhere both languages; the page shows the visitor's (see static/site.js)."""
+    from flask import g, has_app_context
+    lang = g.get("page_lang") if has_app_context() else None
+    if lang in ("en", "fr"):
+        return escape(fr if lang == "fr" else en)
     return Markup(f"<span data-en>{escape(en)}</span><span data-fr>{escape(fr)}</span>")
 
 

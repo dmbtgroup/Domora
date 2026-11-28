@@ -122,29 +122,158 @@ def _finish(acc, save_device=False):
 
 # --- public pages --------------------------------------------------------------------------------------------
 
+# Public pages: one address per language, so search engines index the English and the French separately.
+PAGES = {  # page: (English path, French path)
+    "home": ("/", "/fr/"), "pricing": ("/pricing", "/fr/tarifs"),
+    "terms": ("/terms", "/fr/conditions"), "privacy": ("/privacy", "/fr/confidentialite"),
+}
+SEO = {
+    "home": {
+        "en": ("Condo management software in Québec and Canada | Belcentra",
+               "Belcentra is the online portal for condo boards, owners and tenants: fees and payments, financial "
+               "dashboards, repairs, notices and weighted votes, in English and French. 3 months free."),
+        "fr": ("Logiciel de gestion de copropriété au Québec | Belcentra",
+               "Belcentra est le portail en ligne des syndicats de copropriété, des copropriétaires et des locataires : "
+               "frais et paiements, tableaux de bord financiers, réparations, avis et votes pondérés, en français et "
+               "en anglais. 3 mois gratuits."),
+    },
+    "pricing": {
+        "en": ("Pricing: condo management software from $14.25/month | Belcentra",
+               "Simple pricing by building size: small, medium and large condos, users included, every feature, "
+               "3 months free and launch prices locked for 12 months. Estimate what your building would pay."),
+        "fr": ("Tarifs : logiciel de gestion de copropriété dès 14,25 $/mois | Belcentra",
+               "Des prix simples selon la taille de l’immeuble : petite, moyenne et grande copropriété, utilisateurs "
+               "inclus, toutes les fonctions, 3 mois gratuits et prix de lancement garantis 12 mois."),
+    },
+    "terms": {"en": ("Terms of use | Belcentra", "The terms of use of Belcentra, the condo management portal."),
+              "fr": ("Conditions d’utilisation | Belcentra", "Les conditions d’utilisation de Belcentra, le portail de gestion de copropriété.")},
+    "privacy": {"en": ("Privacy policy | Belcentra", "How Belcentra protects the personal information of condo owners, tenants and boards."),
+                "fr": ("Politique de confidentialité | Belcentra", "Comment Belcentra protège les renseignements personnels des copropriétaires, des locataires et des conseils.")},
+}
+SIZES = [("Small", "Petite", "14.25", 5), ("Medium", "Moyenne", "24.50", 10), ("Large", "Grande", "44.50", 20)]
+
+
+def _public(page, lang, template, **extra):
+    from flask import g
+    g.page_lang = lang
+    urls = {"en": PAGES[page][0], "fr": PAGES[page][1]}
+    title, description = SEO[page][lang]
+    link = {name: paths[1 if lang == "fr" else 0] for name, paths in PAGES.items()}
+    return render_template(template, page=page, lang=lang, urls=urls, link=link,
+                           seo={"title": title, "description": description},
+                           site_url=current_app.config["PUBLIC_URL"].rstrip("/"), **extra)
+
+
+def _software(lang):
+    site = current_app.config["PUBLIC_URL"].rstrip("/")
+    fr = lang == "fr"
+    return {
+        "@type": "SoftwareApplication", "name": "Belcentra", "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web", "url": site + ("/fr/" if fr else "/"), "inLanguage": ["en-CA", "fr-CA"],
+        "description": SEO["home"][lang][1],
+        "offers": [{"@type": "Offer", "name": (f if fr else e), "price": price, "priceCurrency": "CAD",
+                    "url": site + ("/fr/tarifs" if fr else "/pricing")} for e, f, price, _users in SIZES],
+    }
+
+
 @bp.get("/")
 def home():
-    return render_template("home.html")
+    return _home("en")
+
+
+@bp.get("/fr/")
+def home_fr():
+    return _home("fr")
+
+
+def _home(lang):
+    site = current_app.config["PUBLIC_URL"].rstrip("/")
+    structured = {"@context": "https://schema.org", "@graph": [
+        {"@type": "Organization", "name": "Belcentra", "url": site + "/", "logo": site + "/logo.png",
+         "email": "sales@belcentra.com", "telephone": "+1-647-873-9585", "areaServed": "CA"},
+        _software(lang)]}
+    return _public("home", lang, "home.html", structured=structured)
 
 
 @bp.get("/pricing")
 def pricing():
-    return render_template("pricing.html")
+    return _pricing("en")
 
 
-def _legal(doc, title_en, title_fr):
-    return render_template("legal.html", doc=doc, title_en=title_en, title_fr=title_fr,
-                           updated_en=TERMS_UPDATED[0], updated_fr=TERMS_UPDATED[1])
+@bp.get("/fr/tarifs")
+def pricing_fr():
+    return _pricing("fr")
+
+
+PRICING_FAQ = [  # (question, answer) in English and French, as on the page
+    (("Which size is my condo?", "It depends on the number of units in your building. If it grows past its size, the next size applies from the following month."),
+     ("Quelle taille pour ma copropriété?", "Elle dépend du nombre d’unités dans votre immeuble. Si ce nombre dépasse la taille choisie, la taille suivante s’applique à partir du mois suivant.")),
+    (("What counts as a user?", "You only pay for the people who sign in. Anyone with their own sign-in (a board member, an owner, a tenant, your accountant) counts as one user. Owners you only keep in the directory, without an account, are free."),
+     ("Qu’est-ce qu’un utilisateur?", "Vous payez seulement pour les personnes qui se connectent. Toute personne qui a sa propre connexion (un membre du conseil, un copropriétaire, un locataire, votre comptable) compte pour un utilisateur. Les copropriétaires seulement inscrits au répertoire, sans compte, sont gratuits.")),
+    (("How long do launch prices last?", "There’s no deadline: the launch offer is open now. Once you sign up, your launch price is locked for 12 months from your sign-up date."),
+     ("Combien de temps durent les prix de lancement?", "Il n’y a pas de date limite : l’offre de lancement est ouverte dès maintenant. Une fois inscrit, votre prix de lancement est garanti pendant 12 mois à partir de votre inscription.")),
+    (("How does the free period work?", "Your first 3 months are free, with every feature. Billing starts in the fourth month, month to month, with no commitment."),
+     ("Comment fonctionne la période gratuite?", "Vos 3 premiers mois sont gratuits, avec toutes les fonctions. La facturation commence au quatrième mois, au mois, sans engagement.")),
+    (("Are taxes included?", "Prices are in Canadian dollars, before GST and QST. Taxes are added to your invoice."),
+     ("Les taxes sont-elles incluses?", "Les prix sont en dollars canadiens, avant TPS et TVQ. Les taxes s’ajoutent à votre facture.")),
+]
+
+
+def _pricing(lang):
+    i = 1 if lang == "fr" else 0
+    structured = {"@context": "https://schema.org", "@graph": [
+        _software(lang),
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": qa[i][0],
+                                             "acceptedAnswer": {"@type": "Answer", "text": qa[i][1]}} for qa in PRICING_FAQ]}]}
+    return _public("pricing", lang, "pricing.html", structured=structured, faq=[qa[i] for qa in PRICING_FAQ])
+
+
+def _legal(doc, lang):
+    return _public(doc, lang, "legal.html", doc=doc, updated_en=TERMS_UPDATED[0], updated_fr=TERMS_UPDATED[1])
 
 
 @bp.get("/terms")
 def terms():
-    return _legal("terms", "Terms of use", "Conditions d’utilisation")
+    return _legal("terms", "en")
+
+
+@bp.get("/fr/conditions")
+def terms_fr():
+    return _legal("terms", "fr")
 
 
 @bp.get("/privacy")
 def privacy():
-    return _legal("privacy", "Privacy policy", "Politique de confidentialité")
+    return _legal("privacy", "en")
+
+
+@bp.get("/fr/confidentialite")
+def privacy_fr():
+    return _legal("privacy", "fr")
+
+
+@bp.get("/robots.txt")
+def robots():
+    site = current_app.config["PUBLIC_URL"].rstrip("/")
+    body = "\n".join(["User-agent: *", "Allow: /",
+                      *[f"Disallow: {p}" for p in ("/sign-in", "/condos", "/go/", "/account/", "/two-step/", "/password/",
+                                                   "/terms/accept", "/signed-out", "/api/")],
+                      f"Sitemap: {site}/sitemap.xml", ""])
+    return current_app.response_class(body, mimetype="text/plain")
+
+
+@bp.get("/sitemap.xml")
+def sitemap():
+    site = current_app.config["PUBLIC_URL"].rstrip("/")
+    rows = []
+    for en, fr in PAGES.values():
+        alternates = (f'<xhtml:link rel="alternate" hreflang="en-CA" href="{site}{en}"/>'
+                      f'<xhtml:link rel="alternate" hreflang="fr-CA" href="{site}{fr}"/>'
+                      f'<xhtml:link rel="alternate" hreflang="x-default" href="{site}{en}"/>')
+        rows += [f"<url><loc>{site}{path}</loc>{alternates}</url>" for path in (en, fr)]
+    body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
+    return current_app.response_class(body, mimetype="application/xml")
 
 
 def _accepted_terms(acc):

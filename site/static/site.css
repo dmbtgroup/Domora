@@ -18,6 +18,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface); }
 .lang button { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: .85rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--brand-deep); color: #fff; }
+.lang a { color: var(--muted); font-weight: 700; font-size: .85rem; padding: 4px 12px; border-radius: 999px; }
+.lang a:hover { text-decoration: none; color: var(--text); }
+.lang a[aria-current="true"] { background: var(--brand-deep); color: #fff; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 700; color: var(--gold-ink); margin: 0 0 12px; }
 h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
 h1 .accent { color: var(--brand); }
@@ -215,7 +218,7 @@ a.btn-full { text-decoration: none; } a.btn-full:hover { text-decoration: none; 
   .brand strong { font-size: 1rem; letter-spacing: .1em; }
   .nav { gap: 8px !important; }
   .navlink { white-space: nowrap; font-size: .9rem; }
-  .lang button { padding: 4px 8px; }
+  .lang button, .lang a { padding: 4px 8px; }
 }
 @media (max-width: 380px) { .brand strong { display: none; } }
 

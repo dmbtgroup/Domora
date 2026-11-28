@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{ lang }}" data-fixed-lang>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<link rel="canonical" href="{{ site_url }}{{ urls[lang] }}">
+<link rel="alternate" hreflang="en-CA" href="{{ site_url }}{{ urls.en }}">
+<link rel="alternate" hreflang="fr-CA" href="{{ site_url }}{{ urls.fr }}">
+<link rel="alternate" hreflang="x-default" href="{{ site_url }}{{ urls.en }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Belcentra">
+<meta property="og:title" content="{{ seo.title }}">
+<meta property="og:description" content="{{ seo.description }}">
+<meta property="og:url" content="{{ site_url }}{{ urls[lang] }}">
+<meta property="og:image" content="{{ site_url }}/share-{{ lang }}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{{ 'fr_CA' if lang == 'fr' else 'en_CA' }}">
+<meta property="og:locale:alternate" content="{{ 'en_CA' if lang == 'fr' else 'fr_CA' }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
+{% block structured %}{% endblock %}
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="{{ link.home }}"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="/logo-anim.webp" type="image/webp"><img src="/logo.png" alt="Belcentra"></picture><span><strong>BELCENTRA</strong></span></a>
+    <nav class="nav">
+      <a class="navlink" href="{{ link.pricing }}"{% if page == 'pricing' %} aria-current="page"{% endif %}>{{ t("Pricing", "Tarifs") }}</a>
+      <a class="navlink" href="/sign-in">{{ t("Sign in", "Connexion") }}</a>
+      <div class="lang" role="group" aria-label="Language / Langue">
+        <a href="{{ urls.en }}" hreflang="en" lang="en" data-lang="en" aria-current="{{ 'true' if lang == 'en' else 'false' }}">EN</a><a href="{{ urls.fr }}" hreflang="fr" lang="fr" data-lang="fr" aria-current="{{ 'true' if lang == 'fr' else 'false' }}">FR</a>
+      </div>
+    </nav>
+  </header>
+{% block content %}{% endblock %}
+  <footer>
+    <span>© <span id="year">2026</span> <strong>Belcentra</strong></span>
+    <a href="{{ link.terms }}">{{ t("Terms of use", "Conditions d’utilisation") }}</a>
+    <a href="{{ link.privacy }}">{{ t("Privacy", "Confidentialité") }}</a>
+    <a href="mailto:sales@belcentra.com">sales@belcentra.com</a>
+    <a href="mailto:support@belcentra.com">support@belcentra.com</a>
+  </footer>
+</div>
+<script src="/site.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -275,9 +275,8 @@ def test_terms_must_be_accepted_once_per_version(app):
     post(c, "/terms/accept", accept="on")
     assert "condo5077" in c.get("/condos").headers["Location"]
     assert db.session.scalar(db.select(TermsAcceptance).where(TermsAcceptance.account_id == acc.id)).version == TERMS_VERSION
-    for path in ("/terms", "/privacy"):  # public pages, both languages
-        page = c.get(path).data.decode()
-        assert "support@belcentra.com" in page and "data-fr" in page
+    for path in ("/terms", "/privacy", "/fr/conditions", "/fr/confidentialite"):  # public, one language each
+        assert "support@belcentra.com" in c.get(path).data.decode()
 
 
 def test_sign_out_goes_to_the_home_page(app):
@@ -331,3 +330,22 @@ def test_email_change_keeps_the_account_when_only_this_condo_uses_it(app):
                                                 {"email": "taken@x.example", "name": "Multi"}]})
     assert db.session.get(Account, solo.id).email == "new@x.example" and db.session.get(Account, solo.id).password_hash
     assert db.session.get(Account, multi.id).email == "shared@x.example"  # used elsewhere: not moved
+
+
+def test_public_pages_have_an_address_per_language_for_search_engines(app):
+    c = app.test_client()
+    for en, fr, word_en, word_fr in [("/", "/fr/", "all in one place", "tout au même endroit"),
+                                     ("/pricing", "/fr/tarifs", "Three sizes", "Trois tailles"),
+                                     ("/terms", "/fr/conditions", "Terms of use", "Conditions d’utilisation")]:
+        page_en, page_fr = c.get(en).data.decode(), c.get(fr).data.decode()
+        assert '<html lang="en"' in page_en and '<html lang="fr"' in page_fr
+        assert word_en in page_en and word_fr not in page_en and word_fr in page_fr and word_en not in page_fr
+        for page in (page_en, page_fr):
+            assert f'hreflang="en-CA" href="https://belcentra.com{en}"' in page and f'hreflang="fr-CA" href="https://belcentra.com{fr}"' in page
+        assert f'rel="canonical" href="https://belcentra.com{fr}"' in page_fr
+    assert '"@type": "FAQPage"' in c.get("/fr/tarifs").data.decode() or '"FAQPage"' in c.get("/fr/tarifs").data.decode()
+    robots = c.get("/robots.txt").data.decode()
+    assert "Disallow: /sign-in" in robots and "Sitemap: https://belcentra.com/sitemap.xml" in robots
+    sitemap = c.get("/sitemap.xml").data.decode()
+    assert sitemap.count("<url>") == 8 and "https://belcentra.com/fr/tarifs" in sitemap
+    assert 'name="robots" content="noindex"' in c.get("/sign-in").data.decode()

@@ -160,3 +160,7 @@ def test_email_change_is_sent_as_a_rename(central_app, admin_client):
     central_app.central_calls.clear()
     central.push_members(renames=g.central_renames)
     assert central_app.central_calls[-1][1]["renames"] == [{"from": "alice@test.com", "to": "alice.new@test.com"}]
+
+
+def test_condo_portal_is_kept_out_of_search_engines(client):
+    assert client.get("/login").headers["X-Robots-Tag"] == "noindex, nofollow"

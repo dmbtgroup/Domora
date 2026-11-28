@@ -86,6 +86,12 @@ def create_app(test_config=None):
     i18n.init_app(app)
 
     @app.after_request
+    def _not_for_search_engines(response):
+        """A condo's portal (and the demo) is private: search engines must not list any of its pages."""
+        response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
+        return response
+
+    @app.after_request
     def _no_store_when_signed_in(response):
         """Signed-in pages are never kept by the browser, so Back after signing out shows nothing private."""
         from flask_login import current_user
