@@ -18,7 +18,6 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--surface); }
 .lang button { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: .85rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--brand-deep); color: #fff; }
-.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 40px 0 56px; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 700; color: var(--gold-ink); margin: 0 0 12px; }
 h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; margin: 0 0 18px; letter-spacing: -.02em; }
 h1 .accent { color: var(--brand); }
@@ -34,10 +33,6 @@ h1 .accent { color: var(--brand); }
 .condo small { color: var(--muted); }
 .condo .go { flex: none; background: var(--brand-deep); color: #fff; border-radius: 8px; padding: 7px 14px; font-weight: 700; font-size: .9rem; }
 .condo.demo .go { background: none; color: var(--brand-deep); border: 1px solid currentColor; }
-.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0 0 56px; }
-.features div { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 18px; }
-.features h3 { margin: 0 0 6px; font-size: 1.05rem; }
-.features p { margin: 0; color: var(--muted); font-size: .95rem; }
 .contact { padding: 0 0 56px; }
 .contact h2 { margin: 0 0 6px; }
 .contact > p { color: var(--muted); margin: 0 0 16px; }
@@ -48,8 +43,7 @@ h1 .accent { color: var(--brand); }
 footer { border-top: 1px solid var(--border); padding: 20px 0 32px; color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 html:not([lang="fr"]) [data-fr], html[lang="fr"] [data-en] { display: none !important; }
 @media (max-width: 760px) {
-  .hero, .features, .contact-grid { grid-template-columns: minmax(0, 1fr); }
-  .hero { padding-top: 16px; gap: 28px; }
+  .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .brand img { width: 44px; }
 }
 
@@ -224,3 +218,50 @@ a.btn-full { text-decoration: none; } a.btn-full:hover { text-decoration: none; 
   .lang button { padding: 4px 8px; }
 }
 @media (max-width: 380px) { .brand strong { display: none; } }
+
+/* home page: product pictures, the four short boxes, the demo card */
+.h-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; padding: 28px 0 44px; }
+.h-hero h1 { margin-bottom: 14px; }
+.h-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.h-btn { display: inline-block; padding: 12px 20px; border-radius: 12px; font-weight: 800; background: var(--brand-deep); color: #fff; }
+.h-btn.ghost { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
+.h-btn:hover { text-decoration: none; filter: brightness(1.05); }
+.shot { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface);
+  box-shadow: 0 2px 6px rgba(60,35,15,.06), 0 18px 40px rgba(60,35,15,.12); }
+.shot .bar { display: flex; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.shot img { display: block; width: 100%; height: auto; }
+.h-block { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; padding: 48px 0; border-top: 1px solid var(--border); }
+.h-block.flip { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.h-block.flip .h-text { order: 2; }
+.h-text h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.15; margin: 6px 0 12px; letter-spacing: -.01em; }
+.h-text p { color: var(--muted); margin: 0 0 12px; }
+.h-text ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.h-text li { display: flex; gap: 10px; }
+.h-text li::before { content: "✓"; color: var(--brand); font-weight: 900; }
+.stack { display: grid; gap: 14px; }
+.also { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 8px 0 48px; }
+.also div { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 16px; }
+.also h3 { margin: 0 0 4px; font-size: 1rem; }
+.also p { margin: 0; color: var(--muted); font-size: .9rem; }
+.demo-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: center; margin: 8px 0 48px;
+  padding: 36px; border-radius: 22px; background: linear-gradient(135deg, var(--gold-soft), var(--bg)); border: 1px solid var(--border); scroll-margin-top: 16px; }
+.demo-panel h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); margin: 6px 0 10px; }
+.demo-panel > div > p:last-child { color: var(--muted); margin: 0; }
+.demo-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 18px 40px rgba(60,35,15,.12); }
+.demo-card .who { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); }
+.demo-card .who img { width: 36px; height: auto; }
+.demo-card .who b { display: block; }
+.demo-card .who small { color: var(--muted); }
+.demo-card label { display: block; font-weight: 700; font-size: .85rem; margin: 0 0 12px; }
+.demo-card select, .demo-card input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg); color: var(--text); }
+.demo-card input[readonly] { color: var(--muted); }
+.demo-card button { width: 100%; margin-top: 6px; padding: 13px; border: 0; border-radius: 12px; background: var(--brand-deep); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.demo-card button:hover { filter: brightness(1.05); }
+@media (max-width: 860px) {
+  .h-hero, .h-block, .h-block.flip, .demo-panel { grid-template-columns: minmax(0, 1fr); }
+  .h-block.flip .h-text { order: 0; }
+  .also { grid-template-columns: 1fr 1fr; }
+  .demo-panel { padding: 22px 16px; }
+}
+@media (max-width: 480px) { .also { grid-template-columns: minmax(0, 1fr); } }

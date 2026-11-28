@@ -100,3 +100,17 @@ def test_passwords_cannot_change_in_the_demo(demo_app):
     for email in (demo.BOARD_EMAIL, "isabelle.cote@demo.example"):
         pw_hash, must_change = _rows(path, f"select password_hash, must_change_password from user where email = '{email}'")[0]
         assert check_password_hash(pw_hash, demo.DEMO_PASSWORD) and not must_change
+
+
+def test_belcentra_home_page_card_signs_into_the_demo(demo_app):
+    c = demo_app.test_client()
+    resp = c.get("/demo/start?role=president&lang=en")
+    assert resp.status_code == 302 and resp.headers["Location"].startswith("/language/en")
+    assert c.get(resp.headers["Location"]).headers["Location"] == "/"
+    assert c.get("/").status_code == 200
+    c.post("/logout")
+    assert c.get("/demo/start?role=nobody").headers["Location"] == "/login"
+
+
+def test_demo_start_is_off_outside_the_demo(app, client):
+    assert client.get("/demo/start?role=president").status_code == 404

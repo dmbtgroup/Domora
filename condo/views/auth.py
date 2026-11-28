@@ -51,10 +51,22 @@ def login():
 @bp.route("/demo/sign-in", methods=["POST"])
 def demo_sign_in():
     """Demo only: sign in as the role the visitor picked, without typing a password."""
+    return _enter_demo(request.form.get("role", ""))
+
+
+@bp.route("/demo/start")
+def demo_start():
+    """Demo only: the "Sign in to the demo" card on belcentra.com comes here with the role picked there."""
+    lang = request.args.get("lang", "")
+    return _enter_demo(request.args.get("role", ""),
+                       url_for("auth.set_language", code=lang, back="/") if lang in ("en", "fr") else None)
+
+
+def _enter_demo(role, then=None):
     from ..demo import DEMO_ROLES
     if not current_app.config.get("DEMO"):
         abort(404)
-    email = dict(DEMO_ROLES).get(request.form.get("role", ""))
+    email = dict(DEMO_ROLES).get(role)
     user = db.session.scalar(db.select(User).where(User.email == email)) if email else None
     if user is None or not user.active:
         flash(_("That demo account isn't available right now."), "error")
@@ -64,7 +76,7 @@ def demo_sign_in():
     from .. import sandbox
     sandbox.start()
     login_user(user)
-    return redirect(url_for("dashboard.index"))
+    return redirect(then or url_for("dashboard.index"))
 
 
 @bp.route("/auth/handoff")
