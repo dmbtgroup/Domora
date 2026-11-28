@@ -126,7 +126,7 @@ html:not([lang="fr"]) [data-fr], html[lang="fr"] [data-en] { display: none !impo
 .more-units a { font-weight: 700; }
 @media (max-width: 860px) { .sizes { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; gap: 26px; } }
 /* first-year timeline */
-.timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--surface); }
+.timeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; background: var(--surface); }
 .tl { padding: 22px; }
 .tl + .tl { border-inline-start: 1px solid var(--border); }
 .tl.free { background: var(--green-soft); }

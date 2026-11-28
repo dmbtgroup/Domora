@@ -63,7 +63,6 @@
         <div class="size-name" id="sizeName"></div>
         <div class="est-row"><span>{{ tr("Months 1–3", "Mois 1 à 3") }}</span><b>{{ tr("$0, free", "0 $, gratuit") }}</b></div>
         <div class="est-row"><span>{{ tr("Months 4–12 · launch price", "Mois 4 à 12 · prix de lancement") }}</span><b id="launchMonthly"></b></div>
-        <div class="est-row"><span>{{ tr("After year 1 · regular price", "Après la 1re année · prix régulier") }}</span><b id="regMonthly"></b></div>
         <div class="est-row total"><span>{{ tr("Your whole first year", "Votre première année complète") }}</span><b id="year1"></b></div>
         <div class="est-row"><span>{{ tr("Per unit, per month (launch)", "Par unité, par mois (lancement)") }}</span><b id="perUnit"></b></div>
         <p class="est-note" id="breakdown"></p>
@@ -75,7 +74,7 @@
   <section class="pr-section" aria-labelledby="sizes-title">
     <div class="pr-head">
       <h2 id="sizes-title">{{ tr("Three sizes. One price promise.", "Trois tailles. Une promesse de prix.") }}</h2>
-      <p>{{ tr("Sign up now and keep the launch price for 12 months from your sign-up date. Regular prices only apply after that year.", "Inscrivez-vous maintenant et conservez le prix de lancement pendant 12 mois à partir de votre inscription. Les prix réguliers s’appliquent seulement après cette année.") }}</p>
+      <p>{{ tr("Sign up now and keep the launch price for 12 months from your sign-up date.", "Inscrivez-vous maintenant et conservez le prix de lancement pendant 12 mois à partir de votre inscription.") }}</p>
     </div>
     <div class="sizes">
 {% for key, en, fr, uen, ufr, reg, now, users, pen, pfr in [
@@ -105,15 +104,13 @@
   <section class="pr-section" aria-labelledby="year-title">
     <div class="pr-head">
       <h2 id="year-title">{{ tr("How your first year works", "Comment se passe votre première année") }}</h2>
-      <p>{{ tr("No deadline to sign up, no commitment, and the price path is clear from day one.", "Aucune date limite pour s’inscrire, aucun engagement, et le parcours de prix est clair dès le premier jour.") }}</p>
+      <p>{{ tr("No deadline to sign up and no commitment.", "Aucune date limite pour s’inscrire et aucun engagement.") }}</p>
     </div>
     <div class="timeline">
       <div class="tl free"><div class="when">{{ tr("Months 1–3", "Mois 1 à 3") }}</div><div class="what">{{ tr("$0, completely free", "0 $, entièrement gratuit") }}</div>
         <p>{{ tr("Every feature. Set up your building, invite your board and do real work, with nothing to lose.", "Toutes les fonctions. Configurez votre immeuble, invitez votre conseil et faites du vrai travail, sans rien à perdre.") }}</p></div>
       <div class="tl launch"><div class="when">{{ tr("Months 4–12", "Mois 4 à 12") }}</div><div class="what">{{ tr("Launch price, locked in", "Prix de lancement, garanti") }}</div>
         <p>{{ tr("Billing starts in month 4, month to month. Your launch price is guaranteed for 12 months from sign-up.", "La facturation commence au 4e mois, au mois. Votre prix de lancement est garanti pendant 12 mois à partir de l’inscription.") }}</p></div>
-      <div class="tl"><div class="when">{{ tr("Month 13 onward", "À partir du 13e mois") }}</div><div class="what">{{ tr("Regular price", "Prix régulier") }}</div>
-        <p>{{ tr("Only after your first year does the regular price apply: $28.50, $49 or $89 by size, plus any extra users.", "Le prix régulier s’applique seulement après votre première année : 28,50 $, 49 $ ou 89 $ selon la taille, plus les utilisateurs supplémentaires.") }}</p></div>
     </div>
   </section>
 
@@ -146,7 +143,7 @@
 {% for qen, qfr, aen, afr in [
   ("Which size is my condo?", "Quelle taille pour ma copropriété?", "It depends on the number of units in your building. If it grows past its size, the next size applies from the following month.", "Elle dépend du nombre d’unités dans votre immeuble. Si ce nombre dépasse la taille choisie, la taille suivante s’applique à partir du mois suivant."),
   ("What counts as a user?", "Qu’est-ce qu’un utilisateur?", "You only pay for the people who sign in. Anyone with their own sign-in (a board member, an owner, a tenant, your accountant) counts as one user. Owners you only keep in the directory, without an account, are free.", "Vous payez seulement pour les personnes qui se connectent. Toute personne qui a sa propre connexion (un membre du conseil, un copropriétaire, un locataire, votre comptable) compte pour un utilisateur. Les copropriétaires seulement inscrits au répertoire, sans compte, sont gratuits."),
-  ("How long do launch prices last?", "Combien de temps durent les prix de lancement?", "There’s no deadline: the launch offer is open now. Once you sign up, your launch price is locked for 12 months from your sign-up date. Regular prices only apply after that year.", "Il n’y a pas de date limite : l’offre de lancement est ouverte dès maintenant. Une fois inscrit, votre prix de lancement est garanti pendant 12 mois à partir de votre inscription. Les prix réguliers s’appliquent seulement après cette année."),
+  ("How long do launch prices last?", "Combien de temps durent les prix de lancement?", "There’s no deadline: the launch offer is open now. Once you sign up, your launch price is locked for 12 months from your sign-up date.", "Il n’y a pas de date limite : l’offre de lancement est ouverte dès maintenant. Une fois inscrit, votre prix de lancement est garanti pendant 12 mois à partir de votre inscription."),
   ("How does the free period work?", "Comment fonctionne la période gratuite?", "Your first 3 months are free, with every feature. Billing starts in the fourth month, month to month, with no commitment.", "Vos 3 premiers mois sont gratuits, avec toutes les fonctions. La facturation commence au quatrième mois, au mois, sans engagement."),
   ("Are taxes included?", "Les taxes sont-elles incluses?", "Prices are in Canadian dollars, before GST and QST. Taxes are added to your invoice.", "Les prix sont en dollars canadiens, avant TPS et TVQ. Les taxes s’ajoutent à votre facture.")] %}
       <details class="faq"{% if loop.index == 2 %} open{% endif %}><summary>{{ tr(qen, qfr) }}</summary><p>{{ tr(aen, afr) }}</p></details>
@@ -166,10 +163,10 @@
 <script src="/site.js"></script>
 <script>
 (function () {
-  var SIZES = [{ key: "small", max: 15, launch: 14.25, reg: 28.50, included: 5 },
-               { key: "medium", max: 50, launch: 24.50, reg: 49.00, included: 10 },
-               { key: "large", max: 150, launch: 44.50, reg: 89.00, included: 20 }];
-  var EXTRA_LAUNCH = 2.50, EXTRA_REG = 3.50;
+  var SIZES = [{ key: "small", max: 15, launch: 14.25, included: 5 },
+               { key: "medium", max: 50, launch: 24.50, included: 10 },
+               { key: "large", max: 150, launch: 44.50, included: 20 }];
+  var EXTRA_LAUNCH = 2.50;
   var TEXT = {
     en: { names: { small: "Small, up to 15 units", medium: "Medium, 16 to 50 units", large: "Large, 51 to 150 units", custom: "Over 150 units, custom" },
           month: "/ month",
@@ -195,14 +192,13 @@
     $("customBox").hidden = !!s;
     if (!s) {
       $("sizeName").textContent = t.names.custom;
-      ["launchMonthly", "regMonthly", "year1", "perUnit"].forEach(function (id) { $(id).textContent = "—"; });
+      ["launchMonthly", "year1", "perUnit"].forEach(function (id) { $(id).textContent = "—"; });
       $("breakdown").textContent = t.custom;
       return;
     }
-    var extra = Math.max(0, users - s.included), launch = s.launch + extra * EXTRA_LAUNCH, reg = s.reg + extra * EXTRA_REG;
+    var extra = Math.max(0, users - s.included), launch = s.launch + extra * EXTRA_LAUNCH;
     $("sizeName").textContent = t.names[s.key];
     $("launchMonthly").textContent = money(launch) + " " + t.month;
-    $("regMonthly").textContent = money(reg) + " " + t.month;
     $("year1").textContent = money(launch * 9);  // 3 free months, then 9 at the launch price
     $("perUnit").textContent = money(launch / units);
     $("breakdown").textContent = extra ? t.extra(s, users, extra) : t.within(s);
