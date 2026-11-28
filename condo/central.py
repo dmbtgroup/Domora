@@ -61,11 +61,13 @@ def members(with_passwords=()):
     return out
 
 
-def push_members(with_passwords=()):
-    """Send the full list. Returns how many belcentra.com recorded, or None if it couldn't be reached."""
+def push_members(with_passwords=(), renames=()):
+    """Send the full list (and any email changes, so people keep their account). Returns how many
+    belcentra.com recorded, or None if it couldn't be reached."""
     if not configured():
         return None
-    status, data = _call("/api/members/sync", {"members": members(with_passwords)})
+    status, data = _call("/api/members/sync", {"members": members(with_passwords),
+                                               "renames": [{"from": a, "to": b} for a, b in renames]})
     if status != 200:
         return None
     need = set(data.get("need_passwords") or ()) - (set() if with_passwords == "all" else set(with_passwords))
@@ -97,11 +99,17 @@ def _before_flush(session, _ctx, _instances):
         g.central_changed = True
         g.setdefault("central_new_users", set()).update(
             o.email.lower() for o in session.new if isinstance(o, User) and o.email)
+        from sqlalchemy import inspect
+        for o in session.dirty:
+            if isinstance(o, User):
+                hist = inspect(o).attrs.email.history
+                if hist.deleted and hist.added and hist.deleted[0] and hist.added[0]:
+                    g.setdefault("central_renames", []).append((hist.deleted[0].lower(), hist.added[0].lower()))
 
 
 def _after_request(response):
     if g.pop("central_changed", False) and configured():
-        push_members(with_passwords=g.pop("central_new_users", set()))
+        push_members(with_passwords=g.pop("central_new_users", set()), renames=g.pop("central_renames", []))
     return response
 
 

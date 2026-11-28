@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 14:38+0000\n"
+"POT-Creation-Date: 2026-11-28 15:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -707,6 +707,9 @@ msgstr "Retour au tableau de bord"
 msgid "Background, quotes considered, what happens if it passes…"
 msgstr "Contexte, soumissions examinées, ce qui se passe si la proposition est adoptée…"
 
+msgid "Backup codes"
+msgstr "Codes de secours"
+
 msgid "Balance"
 msgstr "Solde"
 
@@ -917,9 +920,6 @@ msgstr "Changer d’authentificateur"
 
 msgid "Change my vote"
 msgstr "Modifier mon vote"
-
-msgid "Change password"
-msgstr "Changer le mot de passe"
 
 msgid "Change password (optional)"
 msgstr "Changer le mot de passe (facultatif)"
@@ -2168,6 +2168,9 @@ msgstr "Nouveau"
 msgid "New amenity"
 msgstr "Nouvel équipement"
 
+msgid "New codes"
+msgstr "Nouveaux codes"
+
 #, python-format
 msgid "New comment on “%(req)s” from %(name)s"
 msgstr "Nouveau commentaire sur « %(req)s » de %(name)s"
@@ -2905,6 +2908,9 @@ msgstr "Contact principal de cette unité"
 msgid "Priority"
 msgstr "Priorité"
 
+msgid "Privacy"
+msgstr "Confidentialité"
+
 msgid "Professional services"
 msgstr "Services professionnels"
 
@@ -3400,6 +3406,9 @@ msgstr "Se connecter"
 msgid "Sign in as"
 msgstr "Se connecter en tant que"
 
+msgid "Sign-in & security"
+msgstr "Connexion et sécurité"
+
 msgid "Sign-in account and password"
 msgstr "Compte de connexion et mot de passe"
 
@@ -3485,9 +3494,6 @@ msgstr "Envoyer la demande"
 msgid "Submitted"
 msgstr "Envoyé"
 
-msgid "Switch condo"
-msgstr "Changer de copropriété"
-
 msgid "Sync preview"
 msgstr "Aperçu de la synchronisation"
 
@@ -3525,6 +3531,9 @@ msgstr "Assurance des locataires enregistrée pour l’unité %(number)s."
 
 msgid "Tenants"
 msgstr "Locataires"
+
+msgid "Terms of use"
+msgstr "Conditions d’utilisation"
 
 msgid "Thank you, your vote was recorded."
 msgstr "Merci, votre vote a été enregistré."
@@ -3769,6 +3778,9 @@ msgstr "Trésorier"
 
 msgid "Turn off automatic sync"
 msgstr "Désactiver la synchronisation automatique"
+
+msgid "Turn on"
+msgstr "Activer"
 
 msgid "Turn on automatic sync"
 msgstr "Activer la synchronisation automatique"
@@ -4077,14 +4089,14 @@ msgstr "Votre compte n’est lié à aucune unité."
 msgid "Your account is not linked to a unit; report it as a common-area issue."
 msgstr "Votre compte n’est lié à aucune unité; signalez-le comme un problème de partie commune."
 
+msgid "Your condos"
+msgstr "Vos copropriétés"
+
 msgid "Your decision"
 msgstr "Votre décision"
 
 msgid "Your demo session ended after an hour without activity, and your changes were reset. Choose a role to start again."
 msgstr "Votre session de démonstration a pris fin après une heure d’inactivité et vos changements ont été réinitialisés. Choisissez un rôle pour recommencer."
-
-msgid "Your password and two-step sign-in are managed with your Belcentra account."
-msgstr "Votre mot de passe et la connexion en deux étapes sont gérés avec votre compte Belcentra."
 
 msgid "Your password was set by the board. Enter it as the current password, then choose your own."
 msgstr "Votre mot de passe a été défini par le conseil. Entrez-le comme mot de passe actuel, puis choisissez le vôtre."

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-27 14:38+0000\n"
+"POT-Creation-Date: 2026-11-28 15:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -735,6 +735,9 @@ msgstr ""
 msgid "Background, quotes considered, what happens if it passes…"
 msgstr ""
 
+msgid "Backup codes"
+msgstr ""
+
 msgid "Balance"
 msgstr ""
 
@@ -954,9 +957,6 @@ msgid "Change authenticator"
 msgstr ""
 
 msgid "Change my vote"
-msgstr ""
-
-msgid "Change password"
 msgstr ""
 
 msgid "Change password (optional)"
@@ -2248,6 +2248,9 @@ msgstr ""
 msgid "New amenity"
 msgstr ""
 
+msgid "New codes"
+msgstr ""
+
 #, python-format
 msgid "New comment on “%(req)s” from %(name)s"
 msgstr ""
@@ -3010,6 +3013,9 @@ msgstr ""
 msgid "Priority"
 msgstr ""
 
+msgid "Privacy"
+msgstr ""
+
 msgid "Professional services"
 msgstr ""
 
@@ -3513,6 +3519,9 @@ msgstr ""
 msgid "Sign in as"
 msgstr ""
 
+msgid "Sign-in & security"
+msgstr ""
+
 msgid "Sign-in account and password"
 msgstr ""
 
@@ -3602,9 +3611,6 @@ msgstr ""
 msgid "Submitted"
 msgstr ""
 
-msgid "Switch condo"
-msgstr ""
-
 msgid "Sync preview"
 msgstr ""
 
@@ -3641,6 +3647,9 @@ msgid "Tenant insurance saved for unit %(number)s."
 msgstr ""
 
 msgid "Tenants"
+msgstr ""
+
+msgid "Terms of use"
 msgstr ""
 
 msgid "Thank you, your vote was recorded."
@@ -3915,6 +3924,9 @@ msgid "Treasurer"
 msgstr ""
 
 msgid "Turn off automatic sync"
+msgstr ""
+
+msgid "Turn on"
 msgstr ""
 
 msgid "Turn on automatic sync"
@@ -4245,17 +4257,15 @@ msgstr ""
 msgid "Your account is not linked to a unit; report it as a common-area issue."
 msgstr ""
 
+msgid "Your condos"
+msgstr ""
+
 msgid "Your decision"
 msgstr ""
 
 msgid ""
 "Your demo session ended after an hour without activity, and your changes "
 "were reset. Choose a role to start again."
-msgstr ""
-
-msgid ""
-"Your password and two-step sign-in are managed with your Belcentra "
-"account."
 msgstr ""
 
 msgid ""

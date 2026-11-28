@@ -41,7 +41,9 @@ def _no_store(response):
 
 @bp.app_context_processor
 def _globals():
-    return {"csrf": session.get("csrf", ""), "me": _current()}
+    back = session.get("back")
+    return {"csrf": session.get("csrf", ""), "me": _current(),
+            "back_url": url_for("views.go", slug=back, to="/account") if back else url_for("views.condos")}
 
 
 def _current():
@@ -62,6 +64,20 @@ def signed_in(view):
 def _pending():
     acc_id = session.get("pending_id")
     return db.session.get(Account, acc_id) if acc_id else None
+
+
+def _remember_back():
+    """?back=<condo> on a security page: when done, return to that condo's profile page."""
+    slug = request.args.get("back", "")
+    if slug and slug in current_app.config["CONDOS"]:
+        session["back"] = slug
+
+
+def _back_url(default=None):
+    slug = session.pop("back", None)
+    if slug and slug in current_app.config["CONDOS"]:
+        return url_for("views.go", slug=slug, to="/account")
+    return default or url_for("views.condos")
 
 
 def _device_serializer():
@@ -196,6 +212,7 @@ def sign_in_code():
 @bp.route("/two-step/setup", methods=["GET", "POST"])
 @signed_in
 def two_step_setup():
+    _remember_back()
     acc = _current()
     changing = acc.totp_enabled
     if changing and session.get("totp_change_until", 0) < utcnow().timestamp():
@@ -211,7 +228,7 @@ def two_step_setup():
             session.pop("totp_change_until", None)
             record("two-step-changed" if changing else "two-step-on", acc)
             db.session.commit()
-            return render_template("recovery_codes.html", codes=codes)
+            return render_template("recovery_codes.html", codes=codes, next_url=_back_url())
         flash(t("That code didn't work. Check your phone's time and try the newest code.",
                 "Ce code n’a pas fonctionné. Vérifiez l’heure de votre téléphone et essayez le plus récent."), "error")
     uri = pyotp.TOTP(secret).provisioning_uri(name=acc.email, issuer_name="Belcentra")
@@ -224,6 +241,7 @@ def two_step_setup():
 @signed_in
 def two_step_change():
     """New phone or a key that may have been seen: confirm with the password and a current code, then scan a new one."""
+    _remember_back()
     acc = _current()
     if not acc.totp_enabled:
         return redirect(url_for("views.two_step_setup"))
@@ -246,27 +264,76 @@ def two_step_change():
             return redirect(url_for("views.sign_in"))
         db.session.commit()
         flash(t("The password or the code is incorrect.", "Le mot de passe ou le code est incorrect."), "error")
-    return render_template("two_step_change.html")
+    return render_template("two_step_change.html", purpose="change")
+
+
+def _confirm_identity(acc):
+    """Password and a current code (or a backup code). Counts failures like sign-in does."""
+    code = request.form.get("code", "").replace(" ", "")
+    ok = acc.check_password(request.form.get("password", "")) and (
+        (code.isdigit() and pyotp.TOTP(acc.totp_secret).verify(code, valid_window=1)) or acc.use_recovery_code(code))
+    acc.failed_logins = 0 if ok else acc.failed_logins + 1
+    db.session.commit()
+    return ok
+
+
+@bp.route("/two-step/codes", methods=["GET", "POST"])
+@signed_in
+def two_step_codes():
+    """A fresh set of backup codes (the old ones stop working)."""
+    _remember_back()
+    acc = _current()
+    if not acc.totp_enabled:
+        return redirect(url_for("views.two_step_setup"))
+    if request.method == "POST":
+        if _confirm_identity(acc):
+            codes = acc.new_recovery_codes()
+            record("backup-codes-renewed", acc)
+            db.session.commit()
+            return render_template("recovery_codes.html", codes=codes, renewed=True, next_url=_back_url())
+        if acc.failed_logins >= MAX_FAILURES:
+            acc.locked_until, acc.failed_logins = utcnow() + timedelta(minutes=LOCK_MINUTES), 0
+            record("locked", acc)
+            db.session.commit()
+            session.clear()
+            flash(t("Too many attempts. Try again in a few minutes.", "Trop de tentatives. Réessayez dans quelques minutes."), "error")
+            return redirect(url_for("views.sign_in"))
+        flash(t("The password or the code is incorrect.", "Le mot de passe ou le code est incorrect."), "error")
+    return render_template("two_step_change.html", purpose="codes")
+
+
+def _end_session(from_condo=""):
+    """Sign out here, then pass through every condo opened in this session so none stays signed in."""
+    acc = _current()
+    if acc:
+        record("sign-out", acc, f"from {from_condo}" if from_condo else None)
+        db.session.commit()
+    queue = [c for c in session.get("opened", []) if c != from_condo and condo(c)]
+    session.clear()
+    session["logout_queue"] = queue
+    return redirect(url_for("views.signed_out_next"))
 
 
 @bp.post("/sign-out")
 def sign_out():
-    acc = _current()
-    if acc:
-        record("sign-out", acc)
-        db.session.commit()
-    session.clear()
-    return redirect(url_for("views.home"))
+    return _end_session()
 
 
 @bp.get("/signed-out")
 def signed_out():
-    """Where a condo sends people when they sign out there: end the Belcentra session too."""
-    acc = _current()
-    if acc:
-        record("sign-out", acc, "from a condo")
-        db.session.commit()
-    session.clear()
+    """Where a condo sends people when they sign out there: end the Belcentra session and the other condos."""
+    return _end_session(request.args.get("from", ""))
+
+
+@bp.get("/signed-out/next")
+def signed_out_next():
+    queue = session.get("logout_queue") or []
+    while queue:
+        c = condo(queue.pop(0))
+        session["logout_queue"] = queue
+        if c:
+            return redirect(c["url"].rstrip("/") + "/auth/end")
+    session.pop("logout_queue", None)
     return redirect(url_for("views.home"))
 
 
@@ -335,7 +402,10 @@ def go(slug):
         abort(403)
     record("handover", acc, slug)
     db.session.commit()
-    return redirect(make_pass(acc, slug, allowed[slug]))
+    session["opened"] = sorted(set(session.get("opened", [])) | {slug})  # signed out of all of them together
+    to = request.args.get("to", "")
+    to = to if to.startswith("/") and not to.startswith("//") else ""
+    return redirect(make_pass(acc, slug, allowed[slug], condos=[[c[0], c[1]] for c in _choices(acc)][:50], to=to))
 
 
 # --- passwords -------------------------------------------------------------------------------------------------
@@ -343,6 +413,7 @@ def go(slug):
 @bp.route("/account/password", methods=["GET", "POST"])
 @signed_in
 def change_password():
+    _remember_back()
     acc = _current()
     if request.method == "POST":
         current, new, confirm = (request.form.get(k, "") for k in ("current", "new", "confirm"))
@@ -363,7 +434,7 @@ def change_password():
                  "Your Belcentra password was just changed. If it wasn't you, contact support@belcentra.com.\n\n"
                  "Votre mot de passe Belcentra vient d’être modifié. Si ce n’était pas vous, écrivez à support@belcentra.com.")
             flash(t("Password changed.", "Mot de passe modifié."), "success")
-            return redirect(url_for("views.condos"))
+            return redirect(_back_url())
     return render_template("change_password.html", forced=acc.must_change_password)
 
 

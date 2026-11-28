@@ -17,12 +17,7 @@
     {{ csrf() }}
     <h2>{% trans %}Update{% endtrans %}</h2>
     <label>{% trans %}Phone{% endtrans %} <input name="phone" value="{{ current_user.phone or '' }}"></label>
-    {% if central_login %}
-    <p class="muted">{% trans %}Your password and two-step sign-in are managed with your Belcentra account.{% endtrans %}
-      <a href="{{ accounts_url }}/account/password">{% trans %}Change password{% endtrans %}</a> ·
-      {% if session.get('two_step_on') %}<a href="{{ accounts_url }}/two-step/change">{% trans %}Change authenticator{% endtrans %}</a>
-      {% else %}<a href="{{ accounts_url }}/two-step/setup">{% trans %}Two-step sign-in{% endtrans %}</a>{% endif %}</p>
-    {% else %}
+    {% if not central_login %}
     <fieldset{% if demo %} disabled class="demo-locked"{% endif %}>
       <legend>{% if current_user.must_change_password %}{% trans %}Choose your own password (required){% endtrans %}{% else %}{% trans %}Change password (optional){% endtrans %}{% endif %}</legend>
       {% if current_user.must_change_password %}<p class="flash flash-info">{% trans %}Your password was set by the board. Enter it as the current password, then choose your own.{% endtrans %}</p>{% endif %}
@@ -34,5 +29,23 @@
     {% endif %}
     <button class="btn primary">{% trans %}Save{% endtrans %}</button>
   </form>
+  {% if central_login %}{% set back = '?back=' ~ condo_slug %}
+  <div class="card">
+    <h2>{% trans %}Sign-in & security{% endtrans %}</h2>
+    <dl class="props security">
+      <dt>{% trans %}Password{% endtrans %}</dt>
+      <dd><a class="btn small" href="{{ accounts_url }}/account/password{{ back }}">{% trans %}Change{% endtrans %}</a></dd>
+      <dt>{% trans %}Two-step sign-in{% endtrans %}</dt>
+      <dd>{% if session.get('two_step_on') %}<span class="tag ok">{% trans %}On{% endtrans %}</span>
+        <a class="btn small" href="{{ accounts_url }}/two-step/change{{ back }}">{% trans %}Change authenticator{% endtrans %}</a>
+        {% else %}<span class="tag">{% trans %}Off{% endtrans %}</span>
+        <a class="btn small" href="{{ accounts_url }}/two-step/setup{{ back }}">{% trans %}Turn on{% endtrans %}</a>{% endif %}</dd>
+      {% if session.get('two_step_on') %}
+      <dt>{% trans %}Backup codes{% endtrans %}</dt>
+      <dd><a class="btn small" href="{{ accounts_url }}/two-step/codes{{ back }}">{% trans %}New codes{% endtrans %}</a></dd>
+      {% endif %}
+    </dl>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

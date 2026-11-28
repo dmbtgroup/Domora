@@ -188,7 +188,8 @@ def test_signing_out_of_a_condo_ends_the_belcentra_session(app):
     add("o@x.example", memberships=[("condo5077", "Owner", False)])
     c = app.test_client()
     sign_in(c, "o@x.example")
-    assert c.get("/signed-out").headers["Location"] == "/"  # belcentra.com home page
+    assert c.get("/signed-out").headers["Location"] == "/signed-out/next"
+    assert c.get("/signed-out/next").headers["Location"] == "/"  # belcentra.com home page
     assert c.get("/condos").headers["Location"].startswith("/sign-in")
 
 
@@ -251,7 +252,6 @@ def test_change_authenticator_needs_password_and_code(app):
     sign_in(c, "board@x.example")
     post(c, "/sign-in/code", code=pyotp.TOTP(old).now())
     assert c.get("/two-step/setup").headers["Location"].endswith("/two-step/change")  # no shortcut
-    assert "Change authenticator" in c.get("/condos?all=1").data.decode()
     post(c, "/two-step/change", password="wrong password", code=pyotp.TOTP(old).now())
     assert c.get("/two-step/setup").status_code == 302
     assert post(c, "/two-step/change", password="correct horse 1", code=pyotp.TOTP(old).now()).headers["Location"].endswith("/two-step/setup")
@@ -284,5 +284,50 @@ def test_sign_out_goes_to_the_home_page(app):
     add("o@x.example", memberships=[("condo5077", "Owner", False)])
     c = app.test_client()
     sign_in(c, "o@x.example")
-    assert post(c, "/sign-out").headers["Location"] == "/"
+    assert post(c, "/sign-out").headers["Location"] == "/signed-out/next"
+    assert c.get("/signed-out/next").headers["Location"] == "/"
     assert c.get("/condos").headers["Location"].startswith("/sign-in")
+
+
+def test_sign_out_passes_through_every_condo_opened(app):
+    add("both@x.example", memberships=[("condo5077", "Owner", False), ("jardins", "Owner", False)])
+    c = app.test_client()
+    sign_in(c, "both@x.example")
+    data = read_pass(c.get("/go/condo5077").headers["Location"], "k-5077")
+    assert data["condos"] == [["condo5077", "Condo 5077"], ["jardins", "Les Jardins du Parc"]]
+    c.get("/go/jardins")
+    c.get("/signed-out?from=jardins")  # signed out in Les Jardins: Condo 5077 too, then home
+    assert c.get("/signed-out/next").headers["Location"] == "https://condo5077.example/auth/end"
+    assert c.get("/signed-out/next").headers["Location"] == "/"
+    assert c.get("/condos").headers["Location"].startswith("/sign-in")
+
+
+def test_security_pages_return_to_the_condo_profile(app):
+    acc = add("board@x.example", memberships=[("condo5077", "admin", True)])
+    acc.totp_secret, acc.totp_enabled = pyotp.random_base32(), True
+    db.session.commit()
+    c = app.test_client()
+    sign_in(c, "board@x.example")
+    post(c, "/sign-in/code", code=pyotp.TOTP(acc.totp_secret).now())
+    c.get("/account/password?back=condo5077")
+    resp = post(c, "/account/password", current="correct horse 1", new="a brand new pass", confirm="a brand new pass")
+    assert resp.headers["Location"].startswith("/go/condo5077") and "to=/account" in resp.headers["Location"]
+    assert read_pass(c.get(resp.headers["Location"]).headers["Location"], "k-5077")["to"] == "/account"
+    c.get("/account/password?back=https://evil.example")  # only known condos
+    with c.session_transaction() as s:
+        assert "back" not in s
+    c.get("/two-step/codes?back=condo5077")
+    page = post(c, "/two-step/codes", password="a brand new pass", code=pyotp.TOTP(acc.totp_secret).now()).data.decode()
+    assert page.count("<li><code>") == 10 and "/go/condo5077" in page
+
+
+def test_email_change_keeps_the_account_when_only_this_condo_uses_it(app):
+    solo = add("old@x.example", memberships=[("condo5077", "Owner", False)])
+    multi = add("shared@x.example", memberships=[("condo5077", "Owner", False), ("jardins", "Owner", False)])
+    c = app.test_client()
+    _api(c, "/api/members/sync", "condo5077", "k-5077", {"renames": [{"from": "old@x.example", "to": "new@x.example"},
+                                               {"from": "shared@x.example", "to": "taken@x.example"}],
+                                    "members": [{"email": "new@x.example", "name": "Solo"},
+                                                {"email": "taken@x.example", "name": "Multi"}]})
+    assert db.session.get(Account, solo.id).email == "new@x.example" and db.session.get(Account, solo.id).password_hash
+    assert db.session.get(Account, multi.id).email == "shared@x.example"  # used elsewhere: not moved

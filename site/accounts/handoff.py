@@ -16,12 +16,12 @@ def condo(slug):
     return dict(c, slug=slug) if c and c.get("key") and c.get("url") else None
 
 
-def make_pass(account, slug, role=""):
+def make_pass(account, slug, role="", condos=(), to=""):
     """A signed pass for one person, one condo, valid a minute, usable once (the condo keeps the nonce)."""
     c = condo(slug)
     data = {"email": account.email, "name": account.name, "aud": slug, "nonce": secrets.token_urlsafe(16),
             "admin": bool(account.is_platform_admin), "lang": account.language or "",
-            "two_step": bool(account.totp_enabled)}
+            "two_step": bool(account.totp_enabled), "condos": list(condos), "to": to}
     token = URLSafeTimedSerializer(c["key"], salt=SALT).dumps(data)
     return c["url"].rstrip("/") + "/auth/handoff?pass=" + token
 

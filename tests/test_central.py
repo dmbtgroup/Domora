@@ -67,7 +67,7 @@ def test_sign_in_and_out_go_through_belcentra(central_app, client):
     assert client.post("/login", data={"email": "alice@test.com", "password": "password"}).headers["Location"] == "https://acc.example/sign-in"
     assert client.get("/units/").status_code == 302  # still signed out
     client.get(f"/auth/handoff?pass={make_pass(nonce='n-9')}")
-    assert client.post("/logout").headers["Location"] == "https://acc.example/signed-out"
+    assert client.post("/logout").headers["Location"] == "https://acc.example/signed-out?from=condo5077"
 
 
 def test_account_changes_are_sent_with_new_passwords_only(central_app, admin_client):
@@ -112,7 +112,7 @@ def test_arriving_from_belcentra_signs_out_there_too(central_app, client):
     central_app.config["CENTRAL_LOGIN"] = False  # connected, not yet the only way in
     client.get(f"/auth/handoff?pass={make_pass(nonce='n-6')}")
     assert client.get("/").headers.get("Cache-Control") == "no-store"
-    assert client.post("/logout").headers["Location"] == "https://acc.example/signed-out"
+    assert client.post("/logout").headers["Location"] == "https://acc.example/signed-out?from=condo5077"
     login(client, "alice@test.com")  # the condo's own sign-in page: stays here
     assert "acc.example" not in client.post("/logout").headers["Location"]
 
@@ -121,7 +121,42 @@ def test_belcentra_links_shown_to_people_who_came_from_there(central_app, client
     central_app.config["CENTRAL_LOGIN"] = False
     client.get(f"/auth/handoff?pass={make_pass(nonce='n-7')}")
     page = client.get("/account").data.decode()
-    assert "acc.example/two-step/setup" in page and "acc.example/condos?all=1" in page  # two-step not on yet
+    assert "acc.example/two-step/setup?back=condo5077" in page  # two-step not on yet
     client.post("/logout")
     client.get(f"/auth/handoff?pass={make_pass(nonce='n-8', two_step=True)}")
-    assert "acc.example/two-step/change" in client.get("/account").data.decode()
+    assert "acc.example/two-step/change?back=condo5077" in client.get("/account").data.decode()
+
+
+def test_condo_menu_security_card_and_return_to_profile(central_app, client):
+    condos = [["condo5077", "Condo 5077"], ["jardins", "Les Jardins du Parc"]]
+    resp = client.get(f"/auth/handoff?pass={make_pass(nonce='n-10', lang='en', condos=condos, to='/account', two_step=True)}")
+    assert resp.headers["Location"] == "/account"  # back to the profile after a change at belcentra.com
+    page = client.get("/account").data.decode()
+    assert 'class="condo-menu"' in page and "https://acc.example/go/jardins" in page
+    assert "acc.example/account/password?back=condo5077" in page and "acc.example/two-step/codes?back=condo5077" in page
+    assert "acc.example/terms" in page and "Switch condo" not in page
+    client.post("/logout")
+    assert client.get(f"/auth/handoff?pass={make_pass(nonce='n-11', to='//evil.example')}").headers["Location"] == "/"
+
+
+def test_one_condo_no_menu(central_app, client):
+    client.get(f"/auth/handoff?pass={make_pass(nonce='n-12', condos=[['condo5077', 'Condo 5077']])}")
+    assert 'class="condo-menu"' not in client.get("/").data.decode()
+
+
+def test_signed_out_everywhere_from_belcentra(central_app, client):
+    client.get(f"/auth/handoff?pass={make_pass(nonce='n-13')}")
+    assert client.get("/auth/end").headers["Location"] == "https://acc.example/signed-out/next"
+    assert client.get("/units/").status_code == 302
+
+
+def test_email_change_is_sent_as_a_rename(central_app, admin_client):
+    from flask import g
+    from condo.models import User
+    user = db.session.scalar(db.select(User).where(User.email == "alice@test.com"))
+    user.email = "alice.new@test.com"
+    db.session.flush()
+    assert ("alice@test.com", "alice.new@test.com") in g.central_renames
+    central_app.central_calls.clear()
+    central.push_members(renames=g.central_renames)
+    assert central_app.central_calls[-1][1]["renames"] == [{"from": "alice@test.com", "to": "alice.new@test.com"}]

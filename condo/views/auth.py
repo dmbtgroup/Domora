@@ -105,10 +105,24 @@ def handoff():
     login_user(user)
     session["via_central"] = True  # signing out here also signs out of belcentra.com
     session["two_step_on"] = bool(data.get("two_step"))
+    session["condos"] = [[str(c[0])[:40], str(c[1])[:80]] for c in (data.get("condos") or [])
+                         if isinstance(c, (list, tuple)) and len(c) == 2][:50]  # for the condo menu
     if not user.language and data.get("lang") in ("en", "fr"):
         user.language = data["lang"]
         db.session.commit()
-    return redirect(url_for("dashboard.index"))
+    return redirect(_safe_next(data.get("to")) or url_for("dashboard.index"))
+
+
+@bp.route("/auth/end")
+def end():
+    """belcentra.com is signing someone out of every condo they opened: sign out here, then hand back."""
+    from .. import central
+    if not central.configured():
+        abort(404)
+    if current_user.is_authenticated:
+        logout_user()
+    session.clear()
+    return redirect(current_app.config["ACCOUNTS_URL"].rstrip("/") + "/signed-out/next")
 
 
 @bp.route("/logout", methods=["POST"])
@@ -118,7 +132,9 @@ def logout():
     logout_user()
     from .. import central
     if central.enabled() or via_central:
-        return redirect(current_app.config["ACCOUNTS_URL"].rstrip("/") + "/signed-out")
+        session.clear()
+        return redirect(current_app.config["ACCOUNTS_URL"].rstrip("/") + "/signed-out?from="
+                        + current_app.config["CONDO_SLUG"])
     if current_app.config.get("DEMO"):
         from .. import sandbox
         sandbox.end()

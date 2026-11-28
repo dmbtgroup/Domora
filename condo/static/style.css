@@ -704,3 +704,20 @@ td.row-del, th.row-del { width: 1%; padding-left: 0; text-align: right; }
 .demo-locked { opacity: .45; pointer-events: none; user-select: none; }
 .demo-note { margin: .4rem 0 .8rem; padding: .5rem .8rem; border-radius: 8px; background: var(--gold-soft); color: var(--gold-ink); font-size: .9rem; }
 .page-top-switch { margin-inline-start: .8rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
+
+/* Condo menu on the name (people with several condos) */
+.condo-menu { position: relative; display: inline-block; }
+.condo-menu > summary { list-style: none; cursor: pointer; }
+.condo-menu > summary::-webkit-details-marker { display: none; }
+.condo-menu-caret { font-size: .75em; color: var(--muted); margin-inline-start: 2px; }
+.condo-menu ul { position: absolute; inset-inline-start: 0; top: calc(100% + 6px); z-index: 30; min-width: 220px; max-width: min(320px, 90vw);
+  margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12); }
+.condo-menu li a, .condo-menu li .current { display: block; padding: 8px 10px; border-radius: 6px; color: var(--text); font-size: .9rem; text-align: start; }
+.condo-menu li a:hover { background: var(--bg); text-decoration: none; }
+.condo-menu li .current { font-weight: 700; color: var(--brand-deep); }
+
+/* Sign-in & security card */
+.props.security dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tag.ok { color: #1f7a3a; border-color: #9fd3ae; background: #eaf7ee; }
+@media (prefers-color-scheme: dark) { .tag.ok { color: #8fe0a8; border-color: #2f6b41; background: #17301f; } }

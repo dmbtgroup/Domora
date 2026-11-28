@@ -31,12 +31,30 @@ def _account(email, name=""):
     return acc
 
 
+def _apply_renames(slug, renames):
+    """The board changed someone's email: keep the same account (password, two-step) under the new address.
+    Only for people who use this condo alone: one board must not move a sign-in that opens other buildings."""
+    for r in renames:
+        old, new = ((r.get(k) or "").strip().lower() for k in ("from", "to"))
+        if not old or "@" not in new or old == new:
+            continue
+        acc = db.session.scalar(db.select(Account).where(Account.email == old))
+        if (acc is None or not any(m.condo == slug for m in acc.memberships)
+                or any(m.condo != slug and m.active for m in acc.memberships)
+                or db.session.scalar(db.select(Account.id).where(Account.email == new)) is not None):
+            continue
+        acc.email = new
+        record("email-changed", acc, f"by {slug}")
+    db.session.flush()
+
+
 @bp.post("/members/sync")
 def sync_members():
     """The calling condo's complete list of sign-ins. Everyone listed gets an account (created if new) and
     their place in this condo; anyone this condo no longer lists loses access to it. Password hashes, when
     sent, only fill in accounts that don't have a password yet (first move to central sign-in)."""
     slug, data = _payload()
+    _apply_renames(slug, data.get("renames") or [])
     listed = {}
     for item in data.get("members", []):
         acc = _account(item.get("email"), item.get("name"))
