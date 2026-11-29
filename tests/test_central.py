@@ -198,3 +198,14 @@ def test_counts_go_with_the_member_list_and_sections_come_back(central_app):
 def json_dumps(x):
     import json
     return json.dumps(x)
+
+
+def test_belcentra_admin_always_has_a_way_back(central_app, client):
+    client.get(f"/auth/handoff?pass={make_pass(email='admin@belcentra.example', admin=True, nonce='n-20', lang='en', condos=[['condo5077', 'Condo 5077']])}")
+    page = client.get("/").data.decode()
+    assert 'class="admin-bar"' in page and "https://acc.example/admin/" in page and "Back to admin" in page
+    assert 'class="condo-menu"' in page  # the condo menu offers the admin page too
+    assert "temporary administrator" not in page  # that set-up message is for a condo's own first admin
+    client.post("/logout")
+    client.get(f"/auth/handoff?pass={make_pass(nonce='n-21')}")
+    assert 'class="admin-bar"' not in client.get("/").data.decode()  # nobody else sees it

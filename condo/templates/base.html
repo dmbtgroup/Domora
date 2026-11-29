@@ -76,7 +76,7 @@
   <details class="rail-menu">
     <summary class="rail-item pin" aria-label="{{ _('Account and more') }}" title="{{ _('My account') }}"><span class="rail-avatar">{{ current_user.name|initials }}</span>{{ icon('more') }}<span class="short">{% trans %}More{% endtrans %}</span></summary>
     <div class="rail-pop">
-      <div class="rail-pop-who"><strong>{{ current_user.name }}</strong><span class="tag">{{ current_user.role_label }}</span></div>
+      <div class="rail-pop-who"><strong>{{ current_user.name }}</strong><span class="tag">{{ 'Admin' if session.get('belcentra_admin') else current_user.role_label }}</span></div>
       {% for it in nav_items if nav_items.index(it) >= 4 %}<a href="{{ it[1] }}" class="pop-only{{ ' active' if it[4] }}">{{ icon(it[0]) }}{{ it[2] }}</a>{% endfor %}
       <a href="{{ url_for('auth.account') }}">{% trans user=icon('user') %}{{ user }}My profile{% endtrans %}</a>
       <form method="post" action="{{ url_for('auth.logout') }}">
@@ -102,23 +102,28 @@ document.addEventListener('keydown', function (e) {
   if (m && e.key === 'Escape') { m.removeAttribute('open'); m.querySelector('summary').focus(); }
 });
 </script>
+{% if central_login and session.get('belcentra_admin') %}
+<div class="admin-bar" role="note"><span><strong>{% trans %}Belcentra admin{% endtrans %}</strong> · {% trans name=condo_name %}You're viewing {{ name }}{% endtrans %}</span>
+  <a href="{{ accounts_url }}/admin/">← {% trans %}Back to admin{% endtrans %}</a></div>
+{% endif %}
 <div class="page-top">
-  <span class="page-top-left">{% if central_login and my_condos|length > 1 %}
+  <span class="page-top-left">{% if central_login and (my_condos|length > 1 or session.get('belcentra_admin')) %}
   <details class="condo-menu">
     <summary class="page-top-name" aria-label="{{ _('Your condos') }}"><img src="{{ url_for('static', filename='brand/logo-96.png') }}" alt="" class="page-top-logo">{{ condo_name }} <span class="condo-menu-caret" aria-hidden="true">▾</span></summary>
     <ul>{% for slug, name in my_condos %}
       <li>{% if slug == condo_slug %}<span class="current" aria-current="true">✓ {{ name }}</span>{% else %}<a href="{{ accounts_url }}/go/{{ slug }}">{{ name }}</a>{% endif %}</li>{% endfor %}
+      {% if session.get('belcentra_admin') %}<li class="sep"><a href="{{ accounts_url }}/admin/">← {% trans %}Admin page{% endtrans %}</a></li>{% endif %}
     </ul>
   </details>
   {% else %}<a class="page-top-name" href="{{ url_for('dashboard.index') }}"><img src="{{ url_for('static', filename='brand/logo-96.png') }}" alt="" class="page-top-logo">{{ condo_name }}</a>{% endif %}</span>
   <span class="page-top-right">{{ lang_switch() }}
-  <a class="page-top-user" href="{{ url_for('auth.account') }}"><strong>{{ current_user.name }}</strong> <span class="tag">{{ current_user.role_label }}</span></a></span>
+  <a class="page-top-user" href="{{ url_for('auth.account') }}"><strong>{{ current_user.name }}</strong> <span class="tag">{{ 'Admin' if session.get('belcentra_admin') else current_user.role_label }}</span></a></span>
 </div>
 {% endif %}
 {% if demo %}<div class="banner">{% trans %}Demo: a made-up condo to try the portal. Changes may be reset at any time.{% endtrans %}</div>
 {% elif read_only %}<div class="banner">{% trans %}Maintenance in progress: you can look around, but changes can’t be saved for a few minutes.{% endtrans %}</div>
 {% elif ephemeral_db %}<div class="banner">{% trans %}No database is connected, so changes are temporary and will be lost. Connect a Postgres database (DATABASE_URL) to keep data.{% endtrans %}</div>{% endif %}
-{% if current_user.is_authenticated and current_user.is_temp_admin and not current_user.is_board %}
+{% if current_user.is_authenticated and current_user.is_temp_admin and not current_user.is_board and not session.get('belcentra_admin') %}
 <div class="banner">{% trans %}You're using the temporary administrator account. To make it your own: add yourself in{% endtrans %}
   <a href="{{ url_for('directory.contacts', group='owners') }}">{% trans %}Directory → Owners{% endtrans %}</a> {% trans email=current_user.email %}with the email {{ email }},
   then give yourself your position in{% endtrans %} <a href="{{ url_for('directory.board') }}">{% trans %}Directory → Board{% endtrans %}</a>.</div>

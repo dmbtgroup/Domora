@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 15:20+0000\n"
+"POT-Creation-Date: 2026-11-29 04:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -534,6 +534,9 @@ msgid ""
 "Accounting as an owner-paid cost)."
 msgstr ""
 
+msgid "Admin page"
+msgstr ""
+
 msgid "Administration"
 msgstr ""
 
@@ -729,6 +732,9 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
+msgid "Back to admin"
+msgstr ""
+
 msgid "Back to dashboard"
 msgstr ""
 
@@ -790,6 +796,9 @@ msgid "Beds"
 msgstr ""
 
 msgid "Before"
+msgstr ""
+
+msgid "Belcentra admin"
 msgstr ""
 
 msgid ""
@@ -4246,6 +4255,10 @@ msgstr ""
 msgid ""
 "You're using the temporary administrator account. To make it your own: "
 "add yourself in"
+msgstr ""
+
+#, python-format
+msgid "You're viewing %(name)s"
 msgstr ""
 
 msgid "Your access"

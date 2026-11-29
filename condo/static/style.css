@@ -723,3 +723,11 @@ td.row-del, th.row-del { width: 1%; padding-left: 0; text-align: right; }
 .props.security dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .tag.ok { color: #1f7a3a; border-color: #9fd3ae; background: #eaf7ee; }
 @media (prefers-color-scheme: dark) { .tag.ok { color: #8fe0a8; border-color: #2f6b41; background: #17301f; } }
+
+/* Belcentra admin visiting a condo: always a way back to belcentra.com/admin */
+.admin-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px 18px; background: #2A211B; color: #F6EDD6; font-size: .85rem; }
+.admin-bar strong { color: #fff; }
+.admin-bar a { color: #fff; font-weight: 700; white-space: nowrap; padding: 4px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
+.admin-bar a:hover { text-decoration: none; background: rgba(255,255,255,.1); }
+.condo-menu li.sep { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }

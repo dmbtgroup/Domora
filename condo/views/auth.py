@@ -117,6 +117,7 @@ def handoff():
     login_user(user)
     session["via_central"] = True  # signing out here also signs out of belcentra.com
     session["two_step_on"] = bool(data.get("two_step"))
+    session["belcentra_admin"] = bool(data.get("admin"))  # shows the admin bar with the way back to belcentra.com/admin
     session["condos"] = [[str(c[0])[:40], str(c[1])[:80]] for c in (data.get("condos") or [])
                          if isinstance(c, (list, tuple)) and len(c) == 2][:50]  # for the condo menu
     if not user.language and data.get("lang") in ("en", "fr"):

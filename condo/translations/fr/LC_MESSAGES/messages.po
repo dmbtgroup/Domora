@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-28 15:20+0000\n"
+"POT-Creation-Date: 2026-11-29 04:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -508,6 +508,9 @@ msgstr "Adresse"
 msgid "Adds a %(amount_cents)s credit to unit %(number)s's account (shown in Accounting as an owner-paid cost)."
 msgstr "Ajoute un crédit de %(amount_cents)s au compte de l’unité %(number)s (affiché en comptabilité comme une dépense payée par le copropriétaire)."
 
+msgid "Admin page"
+msgstr "Page d’administration"
+
 msgid "Administration"
 msgstr "Administration"
 
@@ -701,6 +704,9 @@ msgstr "En attente de l’approbation du copropriétaire"
 msgid "Back"
 msgstr "Retour"
 
+msgid "Back to admin"
+msgstr "Retour à l’administration"
+
 msgid "Back to dashboard"
 msgstr "Retour au tableau de bord"
 
@@ -763,6 +769,9 @@ msgstr "Chambres"
 
 msgid "Before"
 msgstr "Avant"
+
+msgid "Belcentra admin"
+msgstr "Admin Belcentra"
 
 msgid "Belcentra: accounting, repairs, documents, votes and more for owners and the board."
 msgstr "Belcentra : comptabilité, réparations, documents, votes et plus pour les copropriétaires et le conseil."
@@ -4079,6 +4088,10 @@ msgstr "Vous avez voté : %(choice)s"
 
 msgid "You're using the temporary administrator account. To make it your own: add yourself in"
 msgstr "Vous utilisez le compte administrateur temporaire. Pour en faire votre compte : ajoutez-vous dans"
+
+#, python-format
+msgid "You're viewing %(name)s"
+msgstr "Vous consultez %(name)s"
 
 msgid "Your access"
 msgstr "Vos accès"
