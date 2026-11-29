@@ -71,6 +71,8 @@ def create_app(test_config=None):
     from . import api, views
     app.register_blueprint(views.bp)
     app.register_blueprint(api.bp)
+    from . import admin
+    app.register_blueprint(admin.bp)
 
     with app.app_context():
         db.create_all()
@@ -79,11 +81,14 @@ def create_app(test_config=None):
 
 
 def _ensure_platform_admin():
-    """PLATFORM_ADMIN_EMAIL / PLATFORM_ADMIN_PASSWORD: create the Belcentra administrator once, if missing."""
-    from .models import Account
+    """PLATFORM_ADMIN_PASSWORD: create admin@belcentra.com once, if missing. No other account is ever an admin."""
+    from .models import ADMIN_EMAIL, Account
+    for other in db.session.scalars(db.select(Account).where(Account.is_platform_admin.is_(True), Account.email != ADMIN_EMAIL)):
+        other.is_platform_admin = False
+    db.session.commit()
     email = (os.environ.get("PLATFORM_ADMIN_EMAIL") or "").strip().lower()
     password = os.environ.get("PLATFORM_ADMIN_PASSWORD") or ""
-    if not email or len(password) < 10:
+    if email != ADMIN_EMAIL or len(password) < 10:
         return
     acc = db.session.scalar(db.select(Account).where(Account.email == email))
     if acc is None:

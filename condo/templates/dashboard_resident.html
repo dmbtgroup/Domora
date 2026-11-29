@@ -14,21 +14,21 @@
 <div class="flash flash-error">{% trans %}No building insurance policy is on file.{% endtrans %} <a href="{{ url_for('documents.new', category='insurance') }}">{% trans %}Upload it in Documents{% endtrans %}</a> {% trans %}so owners and tenants can see it.{% endtrans %}</div>
 {% endif %}
 {% if to_approve %}
-<section class="card building-insurance">
+{% if section_on('maintenance') %}<section class="card building-insurance">
   <h2>{% trans %}Repairs waiting for your approval{% endtrans %} <span class="muted">{{ to_approve|length }}</span></h2>
   <p class="muted">{% trans %}Your tenant asked for these. Open one to approve or decline it.{% endtrans %}</p>
   <ul class="list">{% for r in to_approve %}
     <li><a href="{{ url_for('maintenance.detail', request_id=r.id) }}"><strong>{{ r.title }}</strong></a>
       <span class="muted">{% trans name=r.submitted_by.name, created_at=r.created_at|fdate('short') %}· asked by {{ name }} on {{ created_at }}{% endtrans %}</span></li>{% endfor %}</ul>
-</section>
+</section>{% endif %}
 {% endif %}
 {% if reimb_waiting %}
-<section class="card building-insurance">
+{% if section_on('reimbursements') %}<section class="card building-insurance">
   <h2>{% trans %}Reimbursements waiting for you{% endtrans %} <span class="muted">{{ reimb_waiting|length }}</span></h2>
   <ul class="list">{% for r in reimb_waiting %}
     <li><a href="{{ url_for('reimbursements.detail', reimb_id=r.id) }}"><strong>{{ r.amount_cents|money }}</strong> {% trans number=r.unit.number, description=r.description|truncate(60) %}· unit {{ number }} · {{ description }}{% endtrans %}</a>
       <span class="muted">· {{ _('to approve') if r.status == 'submitted' else _('to record') }}</span></li>{% endfor %}</ul>
-</section>
+</section>{% endif %}
 {% endif %}
 <div class="grid two">
   <section class="card">
@@ -48,32 +48,32 @@
       <h2>{% trans %}No unit linked{% endtrans %}</h2><p class="muted">{% trans %}Contact the management office to link your account to a unit.{% endtrans %}</p>
     {% endif %}
   </section>
-  <section class="card">
+{% if section_on('announcements') %}  <section class="card">
     <h2>{% trans %}Notices{% endtrans %}</h2>
     {% include "announcements/_list.html" %}
-  </section>
-  <section class="card">
+  </section>{% endif %}
+{% if section_on('maintenance') %}  <section class="card">
     <h2>{% trans %}My maintenance requests{% endtrans %} {{ icon_link('plus', url_for('maintenance.new'), _('New request'), cls='primary') }}</h2>
     {% if my_requests %}<ul class="list">
       {% for r in my_requests %}<li><a href="{{ url_for('maintenance.detail', request_id=r.id) }}">{{ r.title }}</a>
         {{ status_badge(r.status, STATUS_LABELS) }}</li>{% endfor %}
     </ul>{% else %}<p class="muted">{% trans %}No requests yet.{% endtrans %}</p>{% endif %}
-  </section>
+  </section>{% endif %}
   {% if current_user.role == 'owner' and unit %}
-  <section class="card">
+{% if section_on('reimbursements') %}  <section class="card">
     <h2>{% trans %}Reimbursements{% endtrans %} <a class="btn small" href="{{ url_for('reimbursements.new') }}">{% trans %}Request{% endtrans %}</a></h2>
     {% if my_reimbursements %}<ul class="list">{% for r in my_reimbursements %}
       <li><a href="{{ url_for('reimbursements.detail', reimb_id=r.id) }}">{{ r.amount_cents|money }} · {{ r.description|truncate(50) }}</a>
         <span class="badge reimb-{{ r.status }}">{{ r.status_label }}</span></li>{% endfor %}</ul>
     {% else %}<p class="muted">{% trans %}Paid for something for the building? Request it back with the receipt.{% endtrans %}</p>{% endif %}
-  </section>
+  </section>{% endif %}
   {% endif %}
-  <section class="card">
+{% if section_on('amenities') %}  <section class="card">
     <h2>{% trans %}My bookings{% endtrans %} <a class="btn small" href="{{ url_for('amenities.index') }}">{% trans %}Book an amenity{% endtrans %}</a></h2>
     {% if my_bookings %}<ul class="list">
       {% for b in my_bookings %}<li>{{ b.amenity.name }} — {{ b.start|fdate('weekday') }}, {{ b.start.strftime('%H:%M') }}–{{ b.end.strftime('%H:%M') }}</li>{% endfor %}
     </ul>{% else %}<p class="muted">{% trans %}No upcoming bookings.{% endtrans %}</p>{% endif %}
-  </section>
+  </section>{% endif %}
   {% set seated = board|selectattr(2)|list %}
   {% if seated %}
   <section class="card">

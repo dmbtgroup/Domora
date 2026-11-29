@@ -61,15 +61,46 @@ def members(with_passwords=()):
     return out
 
 
+SECTIONS = ("maintenance", "partners", "votes", "announcements", "documents", "insurance", "reimbursements", "amenities")
+NAV_SECTIONS = {"projects": "maintenance", "vote": "votes", "notices": "announcements", "documents": "documents",
+                "reimburse": "reimbursements", "amenities": "amenities"}  # menu item -> section
+
+
+def sections_off():
+    """Sections the Belcentra admin turned off for this condo (they disappear from the menu and stop opening)."""
+    from .models import Setting
+    return set(Setting.get("sections_off") or []) & set(SECTIONS)
+
+
+def save_sections_off(off):
+    from .models import Setting
+    off = sorted(set(off or []) & set(SECTIONS))
+    if off != sorted(Setting.get("sections_off") or []):
+        Setting.put("sections_off", off)
+        db.session.commit()
+
+
+def stats():
+    """Counts only (never names), for the Belcentra admin page."""
+    from .models import Owner, Unit, User
+    count = lambda q: db.session.scalar(db.select(db.func.count()).select_from(q.subquery()))
+    return {"units": count(db.select(Unit.id)),
+            "owners": count(db.select(Owner.id).where(Owner.role == "owner")),
+            "tenants": count(db.select(Owner.id).where(Owner.role == "tenant")),
+            "users": count(db.select(User.id).where(User.active.is_(True), User.password_hash != "!central"))}
+
+
 def push_members(with_passwords=(), renames=()):
     """Send the full list (and any email changes, so people keep their account). Returns how many
     belcentra.com recorded, or None if it couldn't be reached."""
     if not configured():
         return None
-    status, data = _call("/api/members/sync", {"members": members(with_passwords),
+    status, data = _call("/api/members/sync", {"members": members(with_passwords), "stats": stats(),
                                                "renames": [{"from": a, "to": b} for a, b in renames]})
     if status != 200:
         return None
+    if isinstance(data.get("sections_off"), list):
+        save_sections_off(data["sections_off"])
     need = set(data.get("need_passwords") or ()) - (set() if with_passwords == "all" else set(with_passwords))
     if need:  # belcentra.com has no password yet for these: send their current ones, once
         status, data = _call("/api/members/sync", {"members": members(need)})
@@ -113,7 +144,30 @@ def _after_request(response):
     return response
 
 
+def check_from_belcentra(body, timestamp, signature):
+    """A call from belcentra.com: HMAC-SHA256 of 'to-condo.<timestamp>.<body>' with the shared key, within 5 minutes."""
+    key = current_app.config.get("BELCENTRA_KEY")
+    if not configured() or not key or not timestamp or not signature:
+        return False
+    try:
+        if abs(time.time() - int(timestamp)) > 300:
+            return False
+    except ValueError:
+        return False
+    expected = hmac.new(key.encode(), f"to-condo.{timestamp}.".encode() + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature)
+
+
+def _section_gate():
+    from flask import abort, request
+    if request.blueprint in SECTIONS and has_app_context() and request.blueprint in sections_off():
+        abort(404)
+
+
 def init_app(app):
+    app.before_request(_section_gate)
+    app.jinja_env.tests["section_on"] = lambda item: NAV_SECTIONS.get(item[0]) not in sections_off()
+    app.jinja_env.globals["section_on"] = lambda key: key not in sections_off()
     if not event.contains(db.session, "before_flush", _before_flush):
         event.listen(db.session, "before_flush", _before_flush)
     app.after_request(_after_request)

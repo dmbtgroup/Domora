@@ -4,7 +4,7 @@ import json
 from flask import Blueprint, abort, jsonify, request
 
 from .handoff import check_signature
-from .models import Account, Membership, db, record
+from .models import Account, CondoInfo, Membership, db, record, utcnow
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -74,10 +74,18 @@ def sync_members():
         if m.account.email not in listed and m.active:
             m.active = False
     record("member-sync", None, f"{slug}: {len(listed)} listed")
+    info = db.session.get(CondoInfo, slug) or CondoInfo(slug=slug, sections_off=[])
+    db.session.add(info)
+    stats = data.get("stats") or {}
+    for key in ("units", "owners", "tenants", "users"):  # counts only, never names
+        if isinstance(stats.get(key), int):
+            setattr(info, key, stats[key])
+    if stats:
+        info.counted_at = utcnow()
     db.session.commit()
     # Accounts still without a password: the condo sends those hashes once (first move to central sign-in).
     need = sorted(e for e, m in listed.items() if m.active and not m.account.password_hash)
-    return jsonify(ok=True, members=len(listed), need_passwords=need)
+    return jsonify(ok=True, members=len(listed), need_passwords=need, sections_off=info.sections_off or [])
 
 
 @bp.post("/password")

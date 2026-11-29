@@ -19,12 +19,12 @@
   <a class="stat" href="{{ url_for('maintenance.index', tab='maintenance') }}"><span>{{ stats.open_requests }}</span>{% trans %}Open requests{% endtrans %}</a>
 </div>
 {% if reimb_waiting %}
-<section class="card building-insurance">
+{% if section_on('reimbursements') %}<section class="card building-insurance">
   <h2>{% trans %}Reimbursements waiting for you{% endtrans %} <span class="muted">{{ reimb_waiting|length }}</span></h2>
   <ul class="list">{% for r in reimb_waiting %}
     <li><a href="{{ url_for('reimbursements.detail', reimb_id=r.id) }}"><strong>{{ r.amount_cents|money }}</strong> {% trans number=r.unit.number, description=r.description|truncate(60) %}· unit {{ number }} · {{ description }}{% endtrans %}</a>
       <span class="muted">· {{ _('to approve') if r.status == 'submitted' else _('to record') }}</span></li>{% endfor %}</ul>
-</section>
+</section>{% endif %}
 {% endif %}
 <div class="grid two">
   <section class="card">
@@ -38,7 +38,7 @@
     {% endfor %}</tbody></table>
     {% else %}<p class="muted">{% trans %}All units are paid up.{% endtrans %}</p>{% endif %}
   </section>
-  <section class="card">
+{% if section_on('maintenance') %}  <section class="card">
     <h2>{% trans %}Active maintenance{% endtrans %}</h2>
     {% if open_requests %}
     <ul class="list">
@@ -49,33 +49,33 @@
     {% endfor %}
     </ul>
     {% else %}<p class="muted">{% trans %}No active requests.{% endtrans %}</p>{% endif %}
-  </section>
+  </section>{% endif %}
   {% if awaiting %}
-  <section class="card">
+{% if section_on('maintenance') %}  <section class="card">
     <h2>{% trans %}Waiting for owner approval{% endtrans %} <span class="muted">{{ awaiting|length }}</span></h2>
     <ul class="list">{% for r in awaiting %}
       <li><a href="{{ url_for('maintenance.detail', request_id=r.id) }}">{{ r.title }}</a>
         <span class="muted">{% trans number=r.unit.number, name=r.submitted_by.name, created_at=r.created_at|fdate('short') %}· Unit {{ number }} · asked by {{ name }} on {{ created_at }}{% endtrans %}</span></li>
     {% endfor %}</ul>
-  </section>
+  </section>{% endif %}
   {% endif %}
-  <section class="card">
+{% if section_on('insurance') %}  <section class="card">
     <h2>{% trans %}Insurance to follow up{% endtrans %} <span class="muted">{{ insurance_alerts|length }}</span></h2>
     {% if insurance_alerts %}<table><tbody>{% for u, label, state in insurance_alerts %}
       <tr><td><a href="{{ url_for('units.detail', unit_id=u.id) }}">{% trans number=u.number %}Unit {{ number }}{% endtrans %}</a></td><td>{{ label }}</td><td>{{ insurance_badge(state) }}</td></tr>
     {% endfor %}</tbody></table>
     {% else %}<p class="muted">{% trans %}Every owner and tenant on file has valid insurance.{% endtrans %}</p>{% endif %}
-  </section>
-  <section class="card">
+  </section>{% endif %}
+{% if section_on('amenities') %}  <section class="card">
     <h2>{% trans %}Upcoming bookings{% endtrans %}</h2>
     {% if upcoming %}<ul class="list">
     {% for b in upcoming %}<li>{{ b.amenity.name }} — {{ b.start|fdate('weekday') }}, {{ b.start.strftime('%H:%M') }}–{{ b.end.strftime('%H:%M') }} <span class="muted">· {{ b.user.name }}</span></li>{% endfor %}
     </ul>{% else %}<p class="muted">{% trans %}Nothing booked.{% endtrans %}</p>{% endif %}
-  </section>
-  <section class="card">
+  </section>{% endif %}
+{% if section_on('announcements') %}  <section class="card">
     <h2>{% trans %}Notices{% endtrans %} <a class="btn small" href="{{ url_for('announcements.new') }}">{% trans %}Post{% endtrans %}</a></h2>
     {% include "announcements/_list.html" %}
-  </section>
+  </section>{% endif %}
   {% set seated = board|selectattr(2)|list %}
   {% if seated %}
   <section class="card">

@@ -268,3 +268,56 @@ a.btn-full { text-decoration: none; } a.btn-full:hover { text-decoration: none; 
   .demo-panel { padding: 22px 16px; }
 }
 @media (max-width: 480px) { .also { grid-template-columns: minmax(0, 1fr); } }
+
+/* belcentra.com/admin */
+.admin-page::after { display: none; }
+.adm { padding: 0 0 48px; }
+.adm h1 { font-size: 1.8rem; margin: 0 0 6px; }
+.adm .sub { color: var(--muted); margin: 0 0 16px; }
+.adm .muted { color: var(--muted); }
+.adm .nowrap { white-space: nowrap; }
+.adm-pill { display: inline-block; font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); }
+.adm-pill.warn { background: var(--brand-soft); color: var(--brand-deep); }
+.adm-tabs { display: flex; gap: 6px; margin: 4px 0 18px; border-bottom: 1px solid var(--border); }
+.adm-tabs a { padding: 10px 14px; color: var(--muted); font-weight: 700; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.adm-tabs a:hover { text-decoration: none; color: var(--text); }
+.adm-tabs a.on { color: var(--text); border-color: var(--brand-deep); }
+.adm-table { padding: 6px 8px; overflow-x: auto; }
+.adm table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.adm th { text-align: start; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.adm td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.adm tr:last-child td { border-bottom: 0; }
+.adm .num { text-align: end; }
+.adm-btn { display: inline-block; white-space: nowrap; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; }
+.adm-btn:hover { text-decoration: none; border-color: var(--gold); }
+.adm-btn.primary { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.adm-back { color: var(--muted); font-weight: 600; display: inline-block; margin-bottom: 10px; }
+.adm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.adm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.adm-tiles div { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 12px; padding: 14px 16px; }
+.adm-tiles b { display: block; font-size: 1.6rem; }
+.adm-tiles span { color: var(--muted); font-size: .9rem; }
+.adm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.adm .card h2 { font-size: 1.1rem; margin: 0 0 8px; }
+.adm-feat { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.adm-feat small { display: block; color: var(--muted); font-size: .8rem; }
+.adm form.card .adm-btn { margin-top: 14px; }
+.switch { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 999px; background: var(--border); position: relative; flex: none; margin: 0; cursor: pointer; transition: background .15s; }
+.switch::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: inset-inline-start .15s; }
+.switch:checked { background: var(--brand-deep); }
+.switch:checked::after { inset-inline-start: 21px; }
+.switch:disabled { opacity: .45; cursor: default; }
+.switch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.adm-events td { padding: 9px 6px; font-size: .9rem; }
+.adm-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.adm-filters select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+@media (max-width: 760px) { .adm-tiles { grid-template-columns: 1fr 1fr; } .adm-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .admin-page header { flex-wrap: wrap; }
+  .admin-page .nav { flex-wrap: wrap; gap: 8px; }
+  .adm-email { display: none; }
+  .adm .hide-sm { display: none; }
+  .adm td, .adm th { padding: 10px 8px; }
+}
+.show-sm { display: none; }
+@media (max-width: 760px) { .adm .show-sm { display: inline; } }

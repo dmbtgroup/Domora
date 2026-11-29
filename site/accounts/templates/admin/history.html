@@ -1,0 +1,25 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ t("History", "Historique") }}</h1>
+<nav class="adm-tabs"><a href="{{ url_for('admin.index') }}">{{ t("Condos", "Copropriétés") }}</a><a class="on" href="{{ url_for('admin.history') }}">{{ t("History", "Historique") }}</a></nav>
+<form class="adm-filters" method="get">
+  <select name="condo" onchange="this.form.submit()" aria-label="{{ t('Condo', 'Copropriété') }}">
+    <option value="" data-en="All condos" data-fr="Toutes les copropriétés">All condos</option>
+    {% for s, n in condos %}<option value="{{ s }}"{% if s == slug %} selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+  <select name="events" onchange="this.form.submit()" aria-label="{{ t('Events', 'Événements') }}">
+    {% for v, en, fr in [("", "All events", "Tous les événements"), ("admin", "Admin changes", "Changements de l’admin"), ("sign-ins", "Sign-ins", "Connexions"), ("security", "Passwords and two-step", "Mots de passe et deux étapes"), ("condos", "Condo updates", "Mises à jour des copropriétés")] %}
+    <option value="{{ v }}"{% if v == (group or '') %} selected{% endif %} data-en="{{ en }}" data-fr="{{ fr }}">{{ en }}</option>{% endfor %}
+  </select>
+  <noscript><button class="adm-btn">{{ t("Show", "Afficher") }}</button></noscript>
+</form>
+<div class="card adm-table">
+  <table>
+    <thead><tr><th>{{ t("When", "Quand") }}</th><th>{{ t("Who", "Qui") }}</th><th>{{ t("What", "Quoi") }}</th><th>{{ t("Condo", "Copropriété") }}</th></tr></thead>
+    <tbody>
+    {% for e in events %}<tr><td class="muted nowrap">{{ e.at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ t(e.who[0], e.who[1]) }}</td><td>{{ t(e.what[0], e.what[1]) }}</td><td>{{ e.condo or '—' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">{{ t("Nothing yet.", "Rien pour l’instant.") }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

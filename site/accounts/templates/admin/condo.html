@@ -1,0 +1,35 @@
+{% extends "admin/base.html" %}
+{% block content %}{% set i = row.info %}
+<a class="adm-back" href="{{ url_for('admin.index') }}">← {{ t("Condos", "Copropriétés") }}</a>
+<div class="adm-head">
+  <div><h1>{{ row.name }}</h1>
+    <p class="sub">{{ row.url.replace('https://', '') }}{% if row.size[0] %} · {{ t(row.size[0], row.size[1]) }}{% endif %}</p></div>
+  <a class="adm-btn primary" href="{{ url_for('views.go', slug=row.slug) }}">{{ t("Go to condo", "Ouvrir la copropriété") }} →</a>
+</div>
+<div class="adm-tiles">
+  <div><b>{{ i.units if i and i.units is not none else '—' }}</b><span>{{ t("Units", "Unités") }}</span></div>
+  <div><b>{{ i.owners if i and i.owners is not none else '—' }}</b><span>{{ t("Owners", "Copropriétaires") }}</span></div>
+  <div><b>{{ i.tenants if i and i.tenants is not none else '—' }}</b><span>{{ t("Tenants", "Locataires") }}</span></div>
+  <div><b>{{ i.users if i and i.users is not none else '—' }}</b><span>{{ t("Users with a sign-in", "Utilisateurs avec une connexion") }}{% if row.included %} · {{ t(row.included ~ " included, " ~ row.extra ~ " extra", row.included ~ " inclus, " ~ row.extra ~ " en plus") }}{% endif %}</span></div>
+</div>
+<div class="adm-grid">
+  <form class="card" method="post" action="{{ url_for('admin.sections', slug=row.slug) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>{{ t("Sections", "Sections") }}</h2>
+    <div class="adm-feat"><span>{{ t("Dashboard, Units, Directory, Accounting", "Tableau de bord, Unités, Répertoire, Comptabilité") }}<small>{{ t("Always on", "Toujours actives") }}</small></span>
+      <input type="checkbox" class="switch" checked disabled aria-label="{{ t('Always on', 'Toujours actives') }}"></div>
+    {% for key, en, fr, hen, hfr in sections %}
+    <label class="adm-feat"><span>{{ t(en, fr) }}{% if hen %}<small>{{ t(hen, hfr) }}</small>{% endif %}</span>
+      <input type="checkbox" class="switch" name="{{ key }}" value="1"{% if key not in off %} checked{% endif %}></label>
+    {% endfor %}
+    <button class="adm-btn primary">{{ t("Save", "Enregistrer") }}</button>
+  </form>
+  <section class="card">
+    <h2>{{ t("Recent activity", "Activité récente") }}</h2>
+    {% if events %}<table class="adm-events"><tbody>
+      {% for e in events %}<tr><td class="muted nowrap">{{ e.at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ t(e.who[0], e.who[1]) }} · {{ t(e.what[0], e.what[1]) }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="muted">{{ t("Nothing yet.", "Rien pour l’instant.") }}</p>{% endif %}
+    <p><a href="{{ url_for('admin.history', condo=row.slug) }}">{{ t("All history", "Tout l’historique") }} →</a></p>
+  </section>
+</div>
+{% endblock %}

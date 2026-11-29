@@ -64,6 +64,7 @@
 {% if current_user.is_admin or current_user.role == 'owner' or nav_board %}{% set _ignored = nav_items.append(('vote', url_for('votes.index'), _('Votes'), _('Votes'), ep.startswith('votes'))) %}{% endif %}
 {% set _ignored = nav_items.append(('documents', url_for('documents.index'), _('Documents'), _('Documents'), ep.startswith('documents'))) %}
 {% if not current_user.is_staff %}{% set _ignored = nav_items.append(('amenities', url_for('amenities.index'), _('Amenities'), _('Amenities'), ep.startswith('amenities'))) %}{% endif %}
+{% set nav_items = nav_items | select('section_on') | list %}
 {% set desktop_order = ['home', 'units', 'directory', 'accounting', 'reimburse', 'projects', 'vote', 'notices', 'documents', 'amenities'] %}
 <nav class="rail" aria-label="{{ _('Main menu') }}">
   <a class="rail-mark" href="{{ url_for('dashboard.index') }}" title="{{ condo_name }}"><img src="{{ url_for('static', filename='brand/logo-96.png') }}" alt="{{ condo_name }}"></a>

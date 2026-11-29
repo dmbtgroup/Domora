@@ -500,7 +500,7 @@ def accept_terms():
 def _choices(acc):
     """(slug, name, role) of the condos this person may open."""
     configured = current_app.config["CONDOS"]
-    if acc.is_platform_admin:
+    if acc.is_belcentra_admin:
         mine = {m.condo: m.role for m in acc.active_memberships()}
         return [(slug, c["name"], mine.get(slug) or "Belcentra") for slug, c in sorted(configured.items())]
     return [(m.condo, configured[m.condo]["name"], m.role) for m in acc.active_memberships() if m.condo in configured]
@@ -513,6 +513,8 @@ def condos():
     gate = _gates(acc)
     if gate:
         return gate
+    if acc.is_belcentra_admin:
+        return redirect(url_for("admin.index"))
     choices = _choices(acc)
     if len(choices) == 1 and not request.args.get("all"):
         return redirect(url_for("views.go", slug=choices[0][0]))

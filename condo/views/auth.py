@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from ..extensions import db
+from ..extensions import csrf, db
 from ..models import User
 from ..i18n import gettext as _
 
@@ -123,6 +123,18 @@ def handoff():
         user.language = data["lang"]
         db.session.commit()
     return redirect(_safe_next(data.get("to")) or url_for("dashboard.index"))
+
+
+@bp.route("/auth/sections", methods=["POST"])
+@csrf.exempt  # signed by belcentra.com instead
+def sections():
+    """belcentra.com: the admin turned sections of this condo on or off."""
+    from .. import central
+    if not central.check_from_belcentra(request.get_data(), request.headers.get("X-Belcentra-Time", ""),
+                                        request.headers.get("X-Belcentra-Signature", "")):
+        abort(403)
+    central.save_sections_off((request.get_json(silent=True) or {}).get("off"))
+    return {"ok": True}
 
 
 @bp.route("/auth/end")

@@ -8,6 +8,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 db = SQLAlchemy()
 
 
+ADMIN_EMAIL = "admin@belcentra.com"  # the one and only Belcentra administrator
+
+
 def utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
@@ -37,9 +40,14 @@ class Account(db.Model):
         return bool(self.password_hash) and check_password_hash(self.password_hash, password)
 
     @property
+    def is_belcentra_admin(self):
+        """Opens every condo and the admin pages. Only admin@belcentra.com, whatever else the database says."""
+        return bool(self.is_platform_admin) and self.email == ADMIN_EMAIL
+
+    @property
     def needs_two_step(self):
-        """Required for anyone who manages a building: board members and Belcentra administrators."""
-        return self.is_platform_admin or any(m.active and m.board for m in self.memberships)
+        """Required for anyone who manages a building: board members and the Belcentra administrator."""
+        return self.is_belcentra_admin or any(m.active and m.board for m in self.memberships)
 
     def active_memberships(self):
         return sorted((m for m in self.memberships if m.active), key=lambda m: m.condo)
@@ -80,6 +88,17 @@ class Event(db.Model):
     kind = db.Column(db.String(40), nullable=False)
     detail = db.Column(db.String(300))
     ip = db.Column(db.String(64))
+
+
+class CondoInfo(db.Model):
+    """What the admin page shows about each condo: counts the condo sends (never names) and its sections."""
+    slug = db.Column(db.String(40), primary_key=True)
+    units = db.Column(db.Integer)
+    owners = db.Column(db.Integer)
+    tenants = db.Column(db.Integer)
+    users = db.Column(db.Integer)  # people with their own sign-in
+    sections_off = db.Column(db.JSON, nullable=False, default=list)
+    counted_at = db.Column(db.DateTime)
 
 
 class TermsAcceptance(db.Model):

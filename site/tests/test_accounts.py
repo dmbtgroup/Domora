@@ -91,15 +91,16 @@ def test_several_condos_get_a_picker_and_only_their_own(app):
 
 
 def test_platform_admin_opens_every_condo(app):
-    add("admin@belcentra.example", admin=True)
+    add("admin@belcentra.com", admin=True)
     acc = db.session.scalar(db.select(Account))
     acc.totp_secret, acc.totp_enabled = pyotp.random_base32(), True
     db.session.commit()
     c = app.test_client()
-    sign_in(c, "admin@belcentra.example")
+    sign_in(c, "admin@belcentra.com")
     post(c, "/sign-in/code", code=pyotp.TOTP(acc.totp_secret).now())
-    page = c.get("/condos").data.decode()
-    assert "Condo 5077" in page and "Les Jardins du Parc" in page
+    assert c.get("/condos").headers["Location"].endswith("/admin/")  # the admin lands on the condo list
+    page = c.get("/admin/").data.decode()
+    assert "Condo 5077" in page and "Les Jardins du Parc" in page and "/go/jardins" in page
     assert read_pass(c.get("/go/jardins").headers["Location"], "k-jardins")["admin"] is True
 
 
@@ -203,12 +204,12 @@ def test_sync_asks_for_missing_passwords_once(app):
 
 
 def test_platform_admin_from_settings(monkeypatch):
-    monkeypatch.setenv("PLATFORM_ADMIN_EMAIL", "Admin@Belcentra.example")
+    monkeypatch.setenv("PLATFORM_ADMIN_EMAIL", "Admin@Belcentra.com")
     monkeypatch.setenv("PLATFORM_ADMIN_PASSWORD", "first password 1")
     app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://", "SECRET_KEY": "t", "CONDOS": CONDOS})
     with app.app_context():
         acc = db.session.scalar(db.select(Account))
-        assert acc.email == "admin@belcentra.example" and acc.is_platform_admin and acc.must_change_password
+        assert acc.email == "admin@belcentra.com" and acc.is_platform_admin and acc.must_change_password
 
 
 def test_email_off_sends_nothing(app):
@@ -349,3 +350,56 @@ def test_public_pages_have_an_address_per_language_for_search_engines(app):
     sitemap = c.get("/sitemap.xml").data.decode()
     assert sitemap.count("<url>") == 8 and "https://belcentra.com/fr/tarifs" in sitemap
     assert 'name="robots" content="noindex"' in c.get("/sign-in").data.decode()
+
+
+def test_only_admin_at_belcentra_com_is_ever_an_admin(monkeypatch):
+    monkeypatch.setenv("PLATFORM_ADMIN_EMAIL", "boss@other.example")
+    monkeypatch.setenv("PLATFORM_ADMIN_PASSWORD", "first password 1")
+    app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://", "SECRET_KEY": "t", "CONDOS": CONDOS})
+    with app.app_context():
+        assert db.session.scalar(db.select(Account)) is None  # another email in the settings: nobody is created
+        sneaky = add("sneaky@x.example", admin=True, memberships=[("condo5077", "Owner", False)])  # flag set in the database
+        assert not sneaky.is_belcentra_admin and not sneaky.needs_two_step
+        c = app.test_client()
+        sign_in(c, "sneaky@x.example")
+        assert c.get("/admin/").status_code == 404
+        assert [x[0] for x in __import__("accounts.views", fromlist=["_choices"])._choices(sneaky)] == ["condo5077"]
+        assert read_pass(c.get("/go/condo5077").headers["Location"], "k-5077")["admin"] is False
+
+
+def admin_client(app):
+    acc = add("admin@belcentra.com", admin=True)
+    acc.totp_secret, acc.totp_enabled = pyotp.random_base32(), True
+    db.session.commit()
+    c = app.test_client()
+    sign_in(c, "admin@belcentra.com")
+    post(c, "/sign-in/code", code=pyotp.TOTP(acc.totp_secret).now())
+    return c
+
+
+def test_admin_sees_counts_switches_sections_and_history(app, monkeypatch):
+    from accounts import admin as admin_mod
+    sent = []
+    monkeypatch.setattr(admin_mod, "post_to_condo", lambda slug, path, payload: sent.append((slug, path, payload)) or True)
+    c = admin_client(app)
+    r = _api(c, "/api/members/sync", "condo5077", "k-5077",
+             {"members": [{"email": "o@x.example", "role": "Owner"}], "stats": {"units": 8, "owners": 10, "tenants": 3, "users": 13}})
+    assert r.get_json()["sections_off"] == []
+    page = c.get("/admin/").data.decode()
+    assert "<b>13</b>" in page and "+8" in page  # Small: 5 included, 8 extra
+    form = {k: "1" for k in admin_mod.SECTION_KEYS if k not in ("amenities", "reimbursements")}
+    post(c, "/admin/condo/condo5077/sections", **form)
+    assert sent[-1] == ("condo5077", "/auth/sections", {"off": ["amenities", "reimbursements"]})
+    assert _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": []}).get_json()["sections_off"] == ["amenities", "reimbursements"]
+    history = c.get("/admin/history?events=admin").data.decode()
+    assert "Turned off a section: Amenities" in history and "admin@belcentra.com" in history
+    page = c.get("/admin/condo/condo5077").data.decode()
+    assert 'name="amenities" value="1">' in page and 'name="votes" value="1" checked>' in page
+
+
+def test_admin_pages_are_hidden_from_everyone_else(app):
+    add("board@x.example", memberships=[("condo5077", "admin", True)])
+    c = app.test_client()
+    assert c.get("/admin/").status_code == 404  # signed out
+    sign_in(c, "board@x.example")
+    assert c.get("/admin/").status_code == 404

@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<h1>{{ t("Condos", "Copropriétés") }}</h1>
+<p class="sub">{{ t(rows|length ~ " condos", rows|length ~ " copropriétés") }} · {{ t(users ~ " users with a sign-in", users ~ " utilisateurs avec une connexion") }}</p>
+<nav class="adm-tabs"><a class="on" href="{{ url_for('admin.index') }}">{{ t("Condos", "Copropriétés") }}</a><a href="{{ url_for('admin.history') }}">{{ t("History", "Historique") }}</a></nav>
+<div class="card adm-table">
+  <table>
+    <thead><tr><th>{{ t("Condo", "Copropriété") }}</th><th class="hide-sm">{{ t("Size", "Taille") }}</th><th class="num">{{ t("Units", "Unités") }}</th><th class="num hide-sm">{{ t("Owners", "Copropriétaires") }}</th><th class="num hide-sm">{{ t("Tenants", "Locataires") }}</th><th class="num"><span class="hide-sm">{{ t("Users with sign-in", "Utilisateurs avec connexion") }}</span><span class="show-sm">{{ t("Users", "Utilisateurs") }}</span></th><th class="num hide-sm">{{ t("Extra users", "Utilisateurs en plus") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}{% set i = r.info %}
+      <tr>
+        <td><a href="{{ url_for('admin.condo_page', slug=r.slug) }}"><b>{{ r.name }}</b></a><br><small class="muted">{{ r.url.replace('https://', '') }}</small></td>
+        <td class="hide-sm">{{ t(r.size[0], r.size[1]) if r.size[0] else '—' }}</td>
+        <td class="num">{{ i.units if i and i.units is not none else '—' }}</td>
+        <td class="num hide-sm">{{ i.owners if i and i.owners is not none else '—' }}</td>
+        <td class="num hide-sm">{{ i.tenants if i and i.tenants is not none else '—' }}</td>
+        <td class="num">{% if i and i.users is not none %}<b>{{ i.users }}</b>{% if r.included %} <small class="muted hide-sm">/ {{ r.included }} {{ t("incl.", "incl.") }}</small>{% endif %}{% else %}—{% endif %}</td>
+        <td class="num hide-sm">{% if r.extra %}<span class="adm-pill warn">+{{ r.extra }}</span>{% elif r.extra == 0 %}0{% else %}—{% endif %}</td>
+        <td class="num"><a class="adm-btn" href="{{ url_for('views.go', slug=r.slug) }}"><span class="hide-sm">{{ t("Go to condo", "Ouvrir") }} </span>→</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">{{ t("No condo yet.", "Aucune copropriété pour l’instant.") }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -164,3 +164,37 @@ def test_email_change_is_sent_as_a_rename(central_app, admin_client):
 
 def test_condo_portal_is_kept_out_of_search_engines(client):
     assert client.get("/login").headers["X-Robots-Tag"] == "noindex, nofollow"
+
+
+def test_sections_switched_off_by_belcentra_disappear(central_app, admin_client):
+    import hashlib, hmac, json, time
+    body = json.dumps({"off": ["amenities", "votes", "not-a-section"]}).encode()
+    ts = str(int(time.time()))
+    sig = hmac.new(KEY.encode(), f"to-condo.{ts}.".encode() + body, hashlib.sha256).hexdigest()
+    headers = {"Content-Type": "application/json", "X-Belcentra-Time": ts}
+    assert admin_client.post("/auth/sections", data=body, headers=dict(headers, **{"X-Belcentra-Signature": "bad"})).status_code == 403
+    assert admin_client.post("/auth/sections", data=body, headers=dict(headers, **{"X-Belcentra-Signature": sig})).status_code == 200
+    assert central.sections_off() == {"amenities", "votes"}
+    assert admin_client.get("/votes/").status_code == 404 and admin_client.get("/amenities/").status_code == 404
+    page = admin_client.get("/").data.decode()
+    assert 'href="/votes/"' not in page and 'href="/amenities/"' not in page and 'href="/documents/"' in page
+
+
+def test_counts_go_with_the_member_list_and_sections_come_back(central_app):
+    central_app.central_calls.clear()
+    from condo import central as c
+    orig = c._call
+    c._call = lambda path, payload: (central_app.central_calls.append((path, payload)), (200, {"sections_off": ["amenities"]}))[1]
+    try:
+        c.push_members()
+    finally:
+        c._call = orig
+    stats = central_app.central_calls[-1][1]["stats"]
+    assert stats["units"] == 3 and stats["users"] == 3 and "owners" in stats and "tenants" in stats
+    assert "alice@test.com" not in json_dumps(stats)
+    assert c.sections_off() == {"amenities"}
+
+
+def json_dumps(x):
+    import json
+    return json.dumps(x)

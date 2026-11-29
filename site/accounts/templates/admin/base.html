@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-title-en="Admin · Belcentra" data-title-fr="Administration · Belcentra">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Belcentra</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body class="admin-page">
+<div class="wrap">
+  <header>
+    <a class="brand" href="{{ url_for('admin.index') }}"><img src="/logo.png" alt=""><span><strong>BELCENTRA</strong></span></a>
+    <nav class="nav">
+      <span class="adm-pill">{{ t("Admin", "Admin") }}</span>
+      <span class="navlink adm-email">{{ me.email }}</span>
+      <div class="lang" role="group" aria-label="Language / Langue">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+      <form method="post" action="{{ url_for('views.sign_out') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="linklike">{{ t("Sign out", "Se déconnecter") }}</button></form>
+    </nav>
+  </header>
+  <main class="adm">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}<p class="msg msg-{{ cat }}">{{ msg }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="/site.js"></script>
+<script>
+(function () {  // option texts can't hold both languages: switch them with the page
+  function swap() { var fr = document.documentElement.lang === "fr";
+    document.querySelectorAll("option[data-en]").forEach(function (o) { o.textContent = fr ? o.dataset.fr : o.dataset.en; }); }
+  document.addEventListener("langchange", swap); swap();
+})();
+</script>
+</body>
+</html>
