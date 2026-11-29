@@ -403,3 +403,8 @@ def test_admin_pages_are_hidden_from_everyone_else(app):
     assert c.get("/admin/").status_code == 404  # signed out
     sign_in(c, "board@x.example")
     assert c.get("/admin/").status_code == 404
+
+
+def test_admin_forms_need_the_form_token(app):
+    c = admin_client(app)
+    assert c.post("/admin/condo/condo5077/sections", data={"votes": "1"}).status_code == 400

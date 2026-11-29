@@ -1,7 +1,7 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <h1>{{ t("Condos", "Copropriétés") }}</h1>
-<p class="sub">{{ t(rows|length ~ " condos", rows|length ~ " copropriétés") }} · {{ t(users ~ " users with a sign-in", users ~ " utilisateurs avec une connexion") }}</p>
+<p class="sub">{% set n = rows|length %}{{ t(n ~ (" condo" if n == 1 else " condos"), n ~ (" copropriété" if n == 1 else " copropriétés")) }} · {{ t(users ~ (" user" if users == 1 else " users") ~ " with a sign-in", users ~ (" utilisateur" if users == 1 else " utilisateurs") ~ " avec une connexion") }}</p>
 <nav class="adm-tabs"><a class="on" href="{{ url_for('admin.index') }}">{{ t("Condos", "Copropriétés") }}</a><a href="{{ url_for('admin.history') }}">{{ t("History", "Historique") }}</a></nav>
 <div class="card adm-table">
   <table>

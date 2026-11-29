@@ -26,7 +26,7 @@ TERMS_VERSION, TERMS_UPDATED = "2026-11-27", ("November 27, 2026", "27 novembre 
 @bp.before_app_request
 def _csrf():
     session.setdefault("csrf", secrets.token_urlsafe(24))
-    if request.method == "POST" and request.blueprint == "views":
+    if request.method == "POST" and request.blueprint in ("views", "admin"):
         if not secrets.compare_digest(request.form.get("csrf", ""), session["csrf"]):
             abort(400)
 
