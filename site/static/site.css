@@ -321,3 +321,44 @@ a.btn-full { text-decoration: none; } a.btn-full:hover { text-decoration: none; 
 }
 .show-sm { display: none; }
 @media (max-width: 760px) { .adm .show-sm { display: inline; } }
+/* admin: add a condo (wizard) and its setup */
+.wz { max-width: 640px; }
+.wz-steps { display: flex; list-style: none; padding: 0; margin: 6px 0 18px; counter-reset: s; }
+.wz-steps li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .8rem; font-weight: 700; color: var(--muted); position: relative; text-align: center; }
+.wz-steps li::before { counter-increment: s; content: counter(s); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid var(--border); color: var(--muted); z-index: 1; }
+.wz-steps li + li::after { content: ""; position: absolute; top: 15px; inset-inline-end: 50%; width: 100%; height: 2px; background: var(--border); }
+.wz-steps li.done::before { content: "✓"; background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.wz-steps li.done + li::after, .wz-steps li.on::after { background: var(--brand); }
+.wz-steps li.on { color: var(--text); }
+.wz-steps li.on::before { background: var(--brand-deep); border-color: var(--brand-deep); color: #fff; }
+.wz .card { padding: 26px; }
+.wz h2 { font-size: 1.2rem; margin: 0 0 4px; }
+.wz-lead { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+.wz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.wz-short { max-width: 240px; }
+.wz-addr { display: flex; }
+.wz-addr input { border-start-end-radius: 0 !important; border-end-end-radius: 0 !important; }
+.wz-addr > span { display: flex; align-items: center; margin-top: 6px; padding: 0 12px; border: 1px solid var(--border); border-inline-start: 0; border-radius: 0 10px 10px 0; background: var(--bg); color: var(--muted); font-weight: 600; white-space: nowrap; }
+.wz-hint, .wz-error { display: block; text-align: start; color: var(--muted); font-size: .82rem; font-weight: 500; margin-top: 5px; }
+.wz-hint.ok { color: var(--green); }
+.wz-hint.bad, .wz-error { color: #A63E12; }
+.wz-size { padding: 11px 14px; border-radius: 10px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 600; font-size: .9rem; margin: 0; }
+.wz-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+.wz-sec { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.wz-sec h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-ink); margin: 0 0 10px; display: flex; justify-content: space-between; }
+.wz-sec h3 a { font-size: .85rem; text-transform: none; letter-spacing: 0; }
+.wz-review { margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; }
+.wz-review dt { color: var(--muted); }
+.wz-review dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.setup-steps { list-style: none; margin: 0 0 12px; padding: 0; }
+.setup-steps li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.setup-steps li:last-child { border-bottom: 0; }
+.setup-steps .ic { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: .8rem; font-weight: 900; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.setup-steps .done .ic { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.setup-steps .now .ic { background: var(--brand-soft); color: var(--brand-deep); border-color: transparent; }
+.setup-steps .bad .ic { background: #FDECEA; color: #8A1C12; border-color: transparent; }
+.setup-steps small { display: block; color: var(--muted); }
+.setup-steps .todo > span:last-child { color: var(--muted); }
+.pass-box { margin: 10px 0; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--brand); background: var(--brand-soft); overflow-wrap: anywhere; }
+.pass-box code { font-size: 1.05rem; font-weight: 800; }
+@media (max-width: 640px) { .wz-grid { grid-template-columns: minmax(0, 1fr); } .wz-review { grid-template-columns: minmax(0, 1fr); gap: 2px; } .wz-review dd { margin-bottom: 8px; } }

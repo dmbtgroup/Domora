@@ -107,3 +107,15 @@ def password():
     record("password-set", acc, f"by {slug}")
     db.session.commit()
     return jsonify(ok=True)
+
+
+@bp.get("/provision/<slug>")
+def provision_details(slug):
+    from .newcondo import provision_details as details
+    return details(slug)
+
+
+@bp.post("/provision/<slug>/step")
+def provision_step(slug):
+    from .newcondo import provision_step as step
+    return step(slug)

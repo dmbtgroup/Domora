@@ -4,8 +4,43 @@
 <div class="adm-head">
   <div><h1>{{ row.name }}</h1>
     <p class="sub">{{ row.url.replace('https://', '') }}{% if row.size[0] %} · {{ t(row.size[0], row.size[1]) }}{% endif %}</p></div>
-  <a class="adm-btn primary" href="{{ url_for('views.go', slug=row.slug) }}">{{ t("Go to condo", "Ouvrir la copropriété") }} →</a>
+  {% if not row.setup %}<a class="adm-btn primary" href="{{ url_for('views.go', slug=row.slug) }}">{{ t("Go to condo", "Ouvrir la copropriété") }} →</a>{% endif %}
 </div>
+{% if row.setup %}{% set c = row.setup %}
+{% if c.status == 'setting-up' %}<meta http-equiv="refresh" content="15">{% endif %}
+<div class="adm-grid">
+  <section class="card">
+    <h2>{{ t("Setup", "Mise en place") }}</h2>
+    {% if c.status == 'failed' %}<p class="msg msg-error">{{ t("The setup stopped at step " ~ (c.step + 1) ~ ".", "La mise en place s’est arrêtée à l’étape " ~ (c.step + 1) ~ ".") }}{% if c.note %} <small>{{ c.note }}</small>{% endif %}</p>
+    {% elif c.note == 'not-started' %}<p class="msg msg-error">{{ t("The setup couldn’t start.", "La mise en place n’a pas pu démarrer.") }}</p>
+    {% else %}<p class="muted">{{ t("About 5 to 10 minutes. You can leave this page.", "Environ 5 à 10 minutes. Vous pouvez quitter cette page.") }}</p>{% endif %}
+    <ul class="setup-steps">
+      {% for en, fr, hen, hfr in setup_steps %}{% set n = loop.index %}
+      <li class="{{ 'done' if n <= c.step else ('now' if n == c.step + 1 and c.status == 'setting-up' and c.note != 'not-started' else ('bad' if n == c.step + 1 and c.status == 'failed' else 'todo')) }}">
+        <span class="ic">{{ '✓' if n <= c.step else ('…' if n == c.step + 1 and c.status == 'setting-up' else n) }}</span>
+        <span>{% if n == 3 %}{{ t(en, fr) }} {{ row.url.replace('https://', '') }}{% else %}{{ t(en, fr) }}{% endif %}{% if hen %}<small>{{ t(hen, hfr) }}</small>{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% if c.status == 'failed' or c.note == 'not-started' %}
+    <form method="post" action="{{ url_for('admin.retry', slug=row.slug) }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="adm-btn primary">{{ t("Try again", "Réessayer") }}</button></form>{% endif %}
+  </section>
+  <section class="card">
+    <h2>{{ t("When it’s ready", "Quand ce sera prêt") }}</h2>
+    {% if password %}
+      {% if password.password %}
+      <p class="muted">{{ t("Give these to " ~ password.name ~ ". They sign in at belcentra.com, choose their own password and turn on two-step sign-in.", "Donnez-les à " ~ password.name ~ ". Cette personne se connecte à belcentra.com, choisit son mot de passe et active la connexion en deux étapes.") }}</p>
+      <div class="pass-box">{{ t("Email", "Courriel") }}: <b>{{ password.email }}</b><br>{{ t("Temporary password", "Mot de passe temporaire") }}: <code>{{ password.password }}</code></div>
+      <p class="muted">{{ t("The password is shown once.", "Le mot de passe est affiché une seule fois.") }}</p>
+      {% else %}
+      <p class="muted">{{ t(password.name ~ " already has a Belcentra account: they sign in at belcentra.com with their usual password.", password.name ~ " a déjà un compte Belcentra : cette personne se connecte à belcentra.com avec son mot de passe habituel.") }}</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">{{ t(c.board_name ~ " (" ~ c.board_email ~ ") signs in at belcentra.com.", c.board_name ~ " (" ~ c.board_email ~ ") se connecte à belcentra.com.") }}</p>
+    {% endif %}
+  </section>
+</div>
+{% else %}
 <div class="adm-tiles">
   <div><b>{{ i.units if i and i.units is not none else '—' }}</b><span>{{ t("Units", "Unités") }}</span></div>
   <div><b>{{ i.owners if i and i.owners is not none else '—' }}</b><span>{{ t("Owners", "Copropriétaires") }}</span></div>
@@ -32,4 +67,5 @@
     <p><a href="{{ url_for('admin.history', condo=row.slug) }}">{{ t("All history", "Tout l’historique") }} →</a></p>
   </section>
 </div>
+{% endif %}
 {% endblock %}

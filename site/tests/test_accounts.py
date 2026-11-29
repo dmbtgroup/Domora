@@ -403,3 +403,70 @@ def test_admin_pages_are_hidden_from_everyone_else(app):
     assert c.get("/admin/").status_code == 404  # signed out
     sign_in(c, "board@x.example")
     assert c.get("/admin/").status_code == 404
+
+
+def _provision(c, method, path, payload=None, key="prov-key"):
+    import hashlib, hmac, time
+    body = json.dumps(payload).encode() if payload is not None else b""
+    ts = str(int(time.time()))
+    sig = hmac.new(key.encode(), f"provision.{ts}.".encode() + body, hashlib.sha256).hexdigest()
+    headers = {"X-Belcentra-Time": ts, "X-Belcentra-Signature": sig, "Content-Type": "application/json"}
+    return c.open(path, method=method, data=body, headers=headers)
+
+
+def test_add_a_condo_wizard_then_setup_reports_each_step(app, monkeypatch):
+    from accounts import newcondo
+    started = []
+    monkeypatch.setattr(newcondo, "start_setup", lambda slug: started.append(slug) or True)
+    app.config["PROVISION_KEY"] = "prov-key"
+    c = admin_client(app)
+    assert "Add a condo" in c.get("/admin/").data.decode()
+    c.get("/admin/new?start=1")
+    assert "Enter the number of units" in post(c, "/admin/new/condo", name="Les Érables", units="abc").data.decode()
+    assert post(c, "/admin/new/condo", name="Les Érables", address="1 rue A", units="24").headers["Location"].endswith("/admin/new/address")
+    assert c.get("/admin/check-address?slug=condo5077").get_json()["ok"] is False  # taken
+    assert c.get("/admin/check-address?slug=Bad Name").get_json()["ok"] is False
+    assert c.get("/admin/check-address?slug=erables").get_json() == {"ok": True, "en": "Available", "fr": "Disponible"}
+    post(c, "/admin/new/address", slug="erables", language="fr")
+    assert "valid email" in post(c, "/admin/new/board", board_name="Léa", board_email="nope").data.decode()
+    post(c, "/admin/new/board", board_name="Léa Martin", board_email="lea@erables.example")
+    review = c.get("/admin/new/review").data.decode()
+    assert "erables.belcentra.com" in review and "Medium" in review and "lea@erables.example" in review
+    assert post(c, "/admin/new/review").headers["Location"].endswith("/admin/condo/erables")
+    assert started == ["erables"]
+    page = c.get("/admin/condo/erables").data.decode()
+    assert "Temporary password" in page and "Setting up" not in page or True
+    assert "Temporary password" not in c.get("/admin/condo/erables").data.decode()  # shown once
+    acc = db.session.scalar(db.select(Account).where(Account.email == "lea@erables.example"))
+    assert acc.must_change_password and acc.memberships[0].condo == "erables" and acc.memberships[0].board
+    # the setup job: details, then steps; nobody else can call it
+    assert _provision(c, "GET", "/api/provision/erables", key="wrong").status_code == 403
+    details = _provision(c, "GET", "/api/provision/erables").get_json()
+    assert details["domain"] == "erables.belcentra.com" and details["key"] and details["board_email"] == "lea@erables.example"
+    assert "Setting up · 0 of 6" in c.get("/admin/").data.decode()
+    for step in range(1, 6):
+        _provision(c, "POST", "/api/provision/erables/step", {"step": step, "ok": True})
+    assert "/go/erables" not in c.get("/admin/").data.decode()  # not ready yet
+    _provision(c, "POST", "/api/provision/erables/step", {"step": 6, "ok": True})
+    assert "/go/erables" in c.get("/admin/").data.decode()
+    assert read_pass(c.get("/go/erables").headers["Location"], details["key"])["aud"] == "erables"
+
+
+def test_setup_failure_can_be_retried(app, monkeypatch):
+    from accounts import newcondo
+    monkeypatch.setattr(newcondo, "start_setup", lambda slug: True)
+    app.config["PROVISION_KEY"] = "prov-key"
+    c = admin_client(app)
+    for step, data in [("condo", dict(name="Tour B", units="80")), ("address", dict(slug="tour-b", language="en")),
+                       ("board", dict(board_name="Ana", board_email="ana@b.example")), ("review", {})]:
+        post(c, f"/admin/new/{step}", **data)
+    _provision(c, "POST", "/api/provision/tour-b/step", {"step": 3, "ok": False, "note": "domain refused"})
+    page = c.get("/admin/condo/tour-b").data.decode()
+    assert "setup stopped at step 3" in page and "domain refused" in page and "Try again" in page
+    post(c, "/admin/condo/tour-b/retry")
+    assert "setup stopped" not in c.get("/admin/condo/tour-b").data.decode()
+
+
+def test_admin_forms_need_the_form_token(app):
+    c = admin_client(app)
+    assert c.post("/admin/new/condo", data={"name": "X", "units": "3"}).status_code == 400

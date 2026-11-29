@@ -59,3 +59,16 @@ jobs:
       - run: npm install --global vercel@latest
       - name: Deploy the demo
         run: vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+
+  # Condos added from belcentra.com/admin (Vercel projects named belcentra-condo-<name>): same code, their own settings.
+  deploy-condos:
+    needs: test
+    if: github.ref_name == 'master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --global vercel@latest
+      - name: Publish every added condo
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: python3 scripts/deploy_condos.py

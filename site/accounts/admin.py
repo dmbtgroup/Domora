@@ -4,7 +4,7 @@ from functools import wraps
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 
 from . import t
-from .handoff import condo, post_to_condo
+from .handoff import all_condos, condo, post_to_condo
 from .models import Account, CondoInfo, Event, db, record
 from .views import _current, _gates
 
@@ -37,6 +37,10 @@ EVENTS = {  # kind: (English, French, group)
     "email-changed": ("Email changed by the board", "Courriel changé par le conseil", "security"),
     "terms-accepted": ("Accepted the terms of use", "A accepté les conditions d’utilisation", "sign-ins"),
     "member-sync": ("List of sign-ins updated", "Liste des connexions mise à jour", "condos"),
+    "condo-created": ("Added a condo", "A ajouté une copropriété", "admin"),
+    "condo-ready": ("Condo ready", "Copropriété prête", "condos"),
+    "condo-setup-failed": ("Condo setup stopped", "Mise en place interrompue", "condos"),
+    "condo-setup-retried": ("Restarted a condo setup", "A relancé une mise en place", "admin"),
     "section-on": ("Turned on a section", "A activé une section", "admin"),
     "section-off": ("Turned off a section", "A désactivé une section", "admin"),
 }
@@ -64,14 +68,20 @@ def size_of(units):
 
 
 def _rows():
+    from .models import Condo
     infos = {i.slug: i for i in db.session.scalars(db.select(CondoInfo))}
+    added = {c.slug: c for c in db.session.scalars(db.select(Condo))}
     rows = []
-    for slug, c in sorted(current_app.config["CONDOS"].items(), key=lambda kv: kv[1].get("name", "")):
+    listed = all_condos(include_pending=True)
+    for slug, c in sorted(listed.items(), key=lambda kv: kv[1].get("name", "").lower()):
         info = infos.get(slug)
-        en, fr, included = size_of(info.units if info else None)
+        setup = added.get(slug)
+        units = info.units if info and info.units is not None else (setup.units if setup else None)
+        en, fr, included = size_of(units)
         extra = max(0, (info.users or 0) - included) if info and included is not None and info.users is not None else None
-        rows.append({"slug": slug, "name": c.get("name", slug), "url": c.get("url", ""), "info": info,
-                     "size": (en, fr), "included": included, "extra": extra, "demo": bool(c.get("demo"))})
+        rows.append({"slug": slug, "name": c.get("name", slug), "url": c.get("url", ""), "info": info, "units": units,
+                     "size": (en, fr), "included": included, "extra": extra, "demo": bool(c.get("demo")),
+                     "setup": setup if setup and setup.status != "ready" else None})
     return rows
 
 
@@ -90,7 +100,11 @@ def condo_page(slug):
     if row is None:
         abort(404)
     events = _events(slug=slug, limit=8)
-    return render_template("admin/condo.html", row=row, sections=SECTIONS,
+    from .newcondo import STEPS
+    from flask import session
+    shown = session.get("new_condo_password")
+    password = session.pop("new_condo_password") if shown and shown.get("slug") == slug else None
+    return render_template("admin/condo.html", row=row, sections=SECTIONS, setup_steps=STEPS, password=password,
                            off=set(row["info"].sections_off or []) if row["info"] else set(), events=events)
 
 
@@ -120,7 +134,7 @@ def sections(slug):
 def _events(slug=None, group=None, limit=200):
     q = db.select(Event).order_by(Event.at.desc()).limit(limit * 3 if (slug or group) else limit)
     out = []
-    names = {k: v.get("name", k) for k, v in current_app.config["CONDOS"].items()}
+    names = {k: v.get("name", k) for k, v in all_condos().items()}
     for ev in db.session.scalars(q):
         en, fr, grp = EVENTS.get(ev.kind, (ev.kind, ev.kind, "other"))
         detail = ev.detail or ""
@@ -154,5 +168,8 @@ def history():
     slug = request.args.get("condo") or None
     group = request.args.get("events") or None
     return render_template("admin/history.html", events=_events(slug=slug, group=group),
-                           condos=sorted((k, v.get("name", k)) for k, v in current_app.config["CONDOS"].items()),
+                           condos=sorted((k, v.get("name", k)) for k, v in all_condos().items()),
                            slug=slug, group=group)
+
+
+from . import newcondo  # noqa: E402,F401  (the "Add a condo" wizard and the setup job's calls)

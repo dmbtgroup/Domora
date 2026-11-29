@@ -4,6 +4,7 @@ The language comes from, in order: the signed-in person's saved choice, the `lan
 (set by the switch, also used on the sign-in page), then the browser's preferred language.
 Money and dates follow the language: "$34,691.00" / "34 691,00 $", "Nov 6, 2026" / "6 nov. 2026".
 """
+import os
 from datetime import date, datetime
 
 from flask import request
@@ -25,7 +26,7 @@ def lazy_gettext(string, **variables):
     return _Lazy(gettext, string, **variables)
 
 LANGUAGES = {"en": "English", "fr": "Français"}
-DEFAULT = "en"
+DEFAULT = os.environ.get("DEFAULT_LANGUAGE", "en") if os.environ.get("DEFAULT_LANGUAGE") in ("en", "fr") else "en"  # a new condo's portal language
 babel = Babel()
 
 

@@ -1,0 +1,36 @@
+# Sets up a new condo (its database, portal and web address). Started by belcentra.com when the Belcentra admin
+# presses "Create the condo", or by hand from the Actions tab with the condo's address name (e.g. "jardins").
+# Needs repository secrets: VERCEL_TOKEN, CONDOS_DB_ADMIN_URL, PROVISION_KEY.
+name: Set up a new condo
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "The condo's web address name (the part before .belcentra.com)"
+        required: true
+
+concurrency:
+  group: new-condo-${{ github.event.inputs.slug }}
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q "psycopg[binary]==3.3.8"
+      - run: npm install --global vercel@latest
+      - name: Set up the condo
+        env:
+          SLUG: ${{ github.event.inputs.slug }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_nXwzNgaNC6ot9TwAgTTYmUkv
+          CONDOS_DB_ADMIN_URL: ${{ secrets.CONDOS_DB_ADMIN_URL }}
+          PROVISION_KEY: ${{ secrets.PROVISION_KEY }}
+          BELCENTRA_URL: https://belcentra.com
+        run: python scripts/new_condo.py

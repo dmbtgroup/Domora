@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% macro err(name) %}{% if errors[name] %}<span class="wz-error">{{ errors[name] }}</span>{% endif %}{% endmacro %}
+{% block content %}
+<div class="wz">
+<a class="adm-back" href="{{ url_for('admin.index') }}">← {{ t("Condos", "Copropriétés") }}</a>
+<h1>{{ t("Add a condo", "Ajouter une copropriété") }}</h1>
+<ol class="wz-steps">
+  {% for key, en, fr in steps %}<li class="{{ 'done' if loop.index0 < index else 'on' if loop.index0 == index }}">{{ t(en, fr) }}</li>{% endfor %}
+</ol>
+<form class="card" method="post" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if step == 'condo' %}
+    <h2>{{ t("The condo", "La copropriété") }}</h2><p class="wz-lead">{{ t("What the condo is called and how big it is.", "Le nom de la copropriété et sa taille.") }}</p>
+    <label class="field">{{ t("Name", "Nom") }}<input name="name" value="{{ draft.name or '' }}" required autofocus>{{ err('name') }}</label>
+    <label class="field">{{ t("Address", "Adresse") }}<input name="address" value="{{ draft.address or '' }}" autocomplete="street-address"></label>
+    <label class="field">{{ t("Number of units", "Nombre d’unités") }}<input name="units" id="units" value="{{ draft.units or '' }}" inputmode="numeric" class="wz-short" required>{{ err('units') }}</label>
+    <p class="wz-size" id="size-note"{% if not size[0] %} hidden{% endif %}>{% if size[0] %}{{ t(size[0] ~ (" · " ~ size[2] ~ " users included" if size[2] else ""), size[1] ~ (" · " ~ size[2] ~ " utilisateurs inclus" if size[2] else "")) }}{% endif %}</p>
+    <div class="wz-nav"><span></span><button class="adm-btn primary">{{ t("Next", "Suivant") }} →</button></div>
+  {% elif step == 'address' %}
+    <h2>{{ t("Web address and language", "Adresse web et langue") }}</h2><p class="wz-lead">{{ t("Where residents will open their portal.", "Là où les résidents ouvriront leur portail.") }}</p>
+    <label class="field">{{ t("Web address", "Adresse web") }}<span class="wz-addr"><input name="slug" id="slug" value="{{ draft.slug or '' }}" autocapitalize="none" spellcheck="false" required autofocus><span>.{{ domain }}</span></span>
+      <span class="wz-hint" id="slug-check">{{ errors.slug or t("Lowercase letters, numbers and dashes.", "Lettres minuscules, chiffres et tirets.") }}</span></label>
+    <label class="field">{{ t("Portal language", "Langue du portail") }}
+      <select name="language" class="wz-short">
+        <option value="fr" data-en="French" data-fr="Français"{% if draft.language != 'en' %} selected{% endif %}>French</option>
+        <option value="en" data-en="English" data-fr="Anglais"{% if draft.language == 'en' %} selected{% endif %}>English</option>
+      </select><span class="wz-hint">{{ t("Each person can still switch to the other language.", "Chacun peut quand même passer à l’autre langue.") }}</span></label>
+    <div class="wz-nav"><a class="adm-btn" href="{{ url_for('admin.new', step='condo') }}">← {{ t("Back", "Retour") }}</a><button class="adm-btn primary">{{ t("Next", "Suivant") }} →</button></div>
+  {% elif step == 'board' %}
+    <h2>{{ t("First board member", "Premier membre du conseil") }}</h2><p class="wz-lead">{{ t("This person manages the condo and adds everyone else.", "Cette personne gère la copropriété et ajoute tous les autres.") }}</p>
+    <div class="wz-grid">
+      <label class="field">{{ t("Name", "Nom") }}<input name="board_name" value="{{ draft.board_name or '' }}" required autofocus>{{ err('board_name') }}</label>
+      <label class="field">{{ t("Email", "Courriel") }}<input name="board_email" type="email" value="{{ draft.board_email or '' }}" required>{{ err('board_email') }}</label>
+    </div>
+    <div class="wz-nav"><a class="adm-btn" href="{{ url_for('admin.new', step='address') }}">← {{ t("Back", "Retour") }}</a><button class="adm-btn primary">{{ t("Next", "Suivant") }} →</button></div>
+  {% else %}
+    <h2>{{ t("Review", "Vérification") }}</h2><p class="wz-lead">{{ t("Check everything, then create the condo.", "Vérifiez tout, puis créez la copropriété.") }}</p>
+    <div class="wz-sec"><h3>{{ t("The condo", "La copropriété") }} <a href="{{ url_for('admin.new', step='condo') }}">{{ t("Edit", "Modifier") }}</a></h3>
+      <dl class="wz-review"><dt>{{ t("Name", "Nom") }}</dt><dd>{{ draft.name }}</dd>
+        <dt>{{ t("Address", "Adresse") }}</dt><dd>{{ draft.address or '—' }}</dd>
+        <dt>{{ t("Units", "Unités") }}</dt><dd>{{ draft.units }}{% if size[0] %} · {{ t(size[0] ~ (", " ~ size[2] ~ " users included" if size[2] else ""), size[1] ~ (", " ~ size[2] ~ " utilisateurs inclus" if size[2] else "")) }}{% endif %}</dd></dl></div>
+    <div class="wz-sec"><h3>{{ t("Web address", "Adresse web") }} <a href="{{ url_for('admin.new', step='address') }}">{{ t("Edit", "Modifier") }}</a></h3>
+      <dl class="wz-review"><dt>{{ t("Address", "Adresse") }}</dt><dd>{{ draft.slug }}.{{ domain }}</dd>
+        <dt>{{ t("Language", "Langue") }}</dt><dd>{{ t("French", "Français") if draft.language != 'en' else t("English", "Anglais") }}</dd></dl></div>
+    <div class="wz-sec"><h3>{{ t("Board member", "Membre du conseil") }} <a href="{{ url_for('admin.new', step='board') }}">{{ t("Edit", "Modifier") }}</a></h3>
+      <dl class="wz-review"><dt>{{ t("Name", "Nom") }}</dt><dd>{{ draft.board_name }}</dd><dt>{{ t("Email", "Courriel") }}</dt><dd>{{ draft.board_email }}</dd></dl></div>
+    <div class="wz-nav"><a class="adm-btn" href="{{ url_for('admin.new', step='board') }}">← {{ t("Back", "Retour") }}</a><button class="adm-btn primary">{{ t("Create the condo", "Créer la copropriété") }}</button></div>
+  {% endif %}
+</form>
+</div>
+<script>
+(function () {
+  var fr = function () { return document.documentElement.lang === "fr"; };
+  var units = document.getElementById("units"), note = document.getElementById("size-note");
+  if (units) units.addEventListener("input", function () {
+    var n = parseInt(units.value, 10), s = null;
+    if (n > 0 && n <= 15) s = fr() ? "Petite (jusqu’à 15 unités) · 5 utilisateurs inclus" : "Small (up to 15 units) · 5 users included";
+    else if (n <= 50) s = fr() ? "Moyenne (16 à 50 unités) · 10 utilisateurs inclus" : "Medium (16 to 50 units) · 10 users included";
+    else if (n <= 150) s = fr() ? "Grande (51 à 150 unités) · 20 utilisateurs inclus" : "Large (51 to 150 units) · 20 users included";
+    else if (n > 150) s = fr() ? "Plus de 150 unités · prix sur mesure" : "Over 150 units · custom pricing";
+    note.hidden = !s; if (s) note.textContent = s;
+  });
+  var slug = document.getElementById("slug"), check = document.getElementById("slug-check"), timer;
+  if (slug) slug.addEventListener("input", function () {
+    slug.value = slug.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      fetch("{{ url_for('admin.check_address') }}?slug=" + encodeURIComponent(slug.value), { credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { check.textContent = (d.ok ? "✓ " : "") + (fr() ? d.fr : d.en); check.className = "wz-hint " + (d.ok ? "ok" : "bad"); });
+    }, 300);
+  });
+})();
+</script>
+{% endblock %}

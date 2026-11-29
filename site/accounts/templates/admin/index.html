@@ -1,7 +1,8 @@
 {% extends "admin/base.html" %}
 {% block content %}
-<h1>{{ t("Condos", "Copropriétés") }}</h1>
-<p class="sub">{{ t(rows|length ~ " condos", rows|length ~ " copropriétés") }} · {{ t(users ~ " users with a sign-in", users ~ " utilisateurs avec une connexion") }}</p>
+<div class="adm-head"><div><h1>{{ t("Condos", "Copropriétés") }}</h1>
+<p class="sub">{% set n = rows|length %}{{ t(n ~ (" condo" if n == 1 else " condos"), n ~ (" copropriété" if n == 1 else " copropriétés")) }} · {{ t(users ~ (" user" if users == 1 else " users") ~ " with a sign-in", users ~ (" utilisateur" if users == 1 else " utilisateurs") ~ " avec une connexion") }}</p></div>
+  <a class="adm-btn primary" href="{{ url_for('admin.new', start=1) }}">+ {{ t("Add a condo", "Ajouter une copropriété") }}</a></div>
 <nav class="adm-tabs"><a class="on" href="{{ url_for('admin.index') }}">{{ t("Condos", "Copropriétés") }}</a><a href="{{ url_for('admin.history') }}">{{ t("History", "Historique") }}</a></nav>
 <div class="card adm-table">
   <table>
@@ -11,12 +12,12 @@
       <tr>
         <td><a href="{{ url_for('admin.condo_page', slug=r.slug) }}"><b>{{ r.name }}</b></a><br><small class="muted">{{ r.url.replace('https://', '') }}</small></td>
         <td class="hide-sm">{{ t(r.size[0], r.size[1]) if r.size[0] else '—' }}</td>
-        <td class="num">{{ i.units if i and i.units is not none else '—' }}</td>
+        <td class="num">{{ r.units if r.units is not none else '—' }}</td>
         <td class="num hide-sm">{{ i.owners if i and i.owners is not none else '—' }}</td>
         <td class="num hide-sm">{{ i.tenants if i and i.tenants is not none else '—' }}</td>
         <td class="num">{% if i and i.users is not none %}<b>{{ i.users }}</b>{% if r.included %} <small class="muted hide-sm">/ {{ r.included }} {{ t("incl.", "incl.") }}</small>{% endif %}{% else %}—{% endif %}</td>
         <td class="num hide-sm">{% if r.extra %}<span class="adm-pill warn">+{{ r.extra }}</span>{% elif r.extra == 0 %}0{% else %}—{% endif %}</td>
-        <td class="num"><a class="adm-btn" href="{{ url_for('views.go', slug=r.slug) }}"><span class="hide-sm">{{ t("Go to condo", "Ouvrir") }} </span>→</a></td>
+        <td class="num">{% if r.setup %}<span class="adm-pill{{ ' warn' if r.setup.status == 'failed' }}">{% if r.setup.status == 'failed' %}{{ t("Setup stopped", "Mise en place interrompue") }}{% else %}{{ t("Setting up · " ~ r.setup.step ~ " of 6", "Mise en place · " ~ r.setup.step ~ " sur 6") }}{% endif %}</span>{% else %}<a class="adm-btn" href="{{ url_for('views.go', slug=r.slug) }}"><span class="hide-sm">{{ t("Go to condo", "Ouvrir") }} </span>→</a>{% endif %}</td>
       </tr>
     {% else %}
       <tr><td colspan="8" class="muted">{{ t("No condo yet.", "Aucune copropriété pour l’instant.") }}</td></tr>

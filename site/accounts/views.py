@@ -10,7 +10,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from . import t
-from .handoff import condo, make_pass
+from .handoff import all_condos, condo, make_pass
 from .mail import send
 from .models import Account, TermsAcceptance, db, record, utcnow
 
@@ -26,7 +26,7 @@ TERMS_VERSION, TERMS_UPDATED = "2026-11-27", ("November 27, 2026", "27 novembre 
 @bp.before_app_request
 def _csrf():
     session.setdefault("csrf", secrets.token_urlsafe(24))
-    if request.method == "POST" and request.blueprint == "views":
+    if request.method == "POST" and request.blueprint in ("views", "admin"):
         if not secrets.compare_digest(request.form.get("csrf", ""), session["csrf"]):
             abort(400)
 
@@ -69,13 +69,13 @@ def _pending():
 def _remember_back():
     """?back=<condo> on a security page: when done, return to that condo's profile page."""
     slug = request.args.get("back", "")
-    if slug and slug in current_app.config["CONDOS"]:
+    if slug and slug in all_condos():
         session["back"] = slug
 
 
 def _back_url(default=None):
     slug = session.pop("back", None)
-    if slug and slug in current_app.config["CONDOS"]:
+    if slug and slug in all_condos():
         return url_for("views.go", slug=slug, to="/account")
     return default or url_for("views.condos")
 
@@ -499,7 +499,7 @@ def accept_terms():
 
 def _choices(acc):
     """(slug, name, role) of the condos this person may open."""
-    configured = current_app.config["CONDOS"]
+    configured = all_condos()
     if acc.is_belcentra_admin:
         mine = {m.condo: m.role for m in acc.active_memberships()}
         return [(slug, c["name"], mine.get(slug) or "Belcentra") for slug, c in sorted(configured.items())]

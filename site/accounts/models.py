@@ -90,6 +90,28 @@ class Event(db.Model):
     ip = db.Column(db.String(64))
 
 
+class Condo(db.Model):
+    """A condo added from the admin page (older ones come from the CONDOS setting). Its portal is created by the
+    setup job on GitHub, which reports each step here."""
+    slug = db.Column(db.String(40), primary_key=True)
+    name = db.Column(db.String(200), nullable=False)
+    address = db.Column(db.String(300))
+    units = db.Column(db.Integer)
+    language = db.Column(db.String(2), nullable=False, default="fr")
+    key = db.Column(db.String(100), nullable=False)  # shared with the condo's portal only
+    board_name = db.Column(db.String(200))
+    board_email = db.Column(db.String(255))
+    status = db.Column(db.String(20), nullable=False, default="setting-up")  # setting-up, ready, failed
+    step = db.Column(db.Integer, nullable=False, default=0)  # last step done (1 to 6)
+    note = db.Column(db.String(300))
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    @property
+    def url(self):
+        from flask import current_app
+        return f"https://{self.slug}.{current_app.config['CONDO_DOMAIN']}"
+
+
 class CondoInfo(db.Model):
     """What the admin page shows about each condo: counts the condo sends (never names) and its sections."""
     slug = db.Column(db.String(40), primary_key=True)
