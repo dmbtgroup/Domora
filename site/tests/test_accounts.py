@@ -457,3 +457,17 @@ def test_no_welcome_email_while_email_is_off_so_the_board_password_still_works(a
     _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [{"email": "old@x.example"}]})
     r = _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [{"email": "old@x.example"}, {"email": "b@x.example"}]})
     assert "b@x.example" in r.get_json()["need_passwords"]  # the board's temporary password is used, as today
+
+
+def test_forgot_password_same_answer_for_everyone_and_at_most_one_email_every_5_minutes(app):
+    app.config["MAIL_ENABLED"] = True  # no API key here: messages are kept in app.extensions["sent_mail"]
+    add("p@x.example")
+    c = app.test_client()
+    c.get("/password/forgot")
+    answers = [post(c, "/password/forgot", email=e) for e in ("nobody@x.example", "p@x.example", "p@x.example")]
+    assert all(r.headers["Location"].endswith("/sign-in") for r in answers)  # never says whether the email exists
+    mails = app.extensions.get("sent_mail", [])
+    assert [m["to"] for m in mails] == ["p@x.example"]  # nothing for the unknown address, one for the repeats
+    m = mails[0]
+    assert m["text"].startswith("Bonjour") and "Hello" in m["text"] and "/password/reset/" in m["html"]
+    assert m["text"].index("Bonjour") < m["text"].index("Hello")

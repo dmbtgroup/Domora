@@ -561,9 +561,9 @@ def change_password():
             acc.must_change_password = False
             record("password-changed", acc)
             db.session.commit()
-            send(acc.email, "Belcentra: your password was changed / votre mot de passe a été modifié",
-                 "Your Belcentra password was just changed. If it wasn't you, contact support@belcentra.com.\n\n"
-                 "Votre mot de passe Belcentra vient d’être modifié. Si ce n’était pas vous, écrivez à support@belcentra.com.")
+            send(acc.email, "Belcentra : votre mot de passe a été modifié · Your password was changed",
+                 "Votre mot de passe Belcentra vient d’être modifié. Si ce n’était pas vous, écrivez à support@belcentra.com.\n\n"
+                 "Your Belcentra password was just changed. If it wasn't you, contact support@belcentra.com.")
             flash(t("Password changed.", "Mot de passe modifié."), "success")
             return redirect(_back_url())
     return render_template("change_password.html", forced=acc.must_change_password)
@@ -573,6 +573,17 @@ def _reset_serializer():
     return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="belcentra-reset")
 
 
+RESET_EVERY_MINUTES = 5
+
+
+def _reset_sent_recently(acc):
+    """At most one reset email per account every few minutes: nobody can flood someone's inbox."""
+    from .models import Event
+    since = utcnow() - timedelta(minutes=RESET_EVERY_MINUTES)
+    return db.session.scalar(db.select(Event.id).where(Event.kind == "reset-requested", Event.account_id == acc.id,
+                                                       Event.at >= since).limit(1)) is not None
+
+
 @bp.route("/password/forgot", methods=["GET", "POST"])
 def forgot():
     if not current_app.config.get("MAIL_ENABLED"):
@@ -580,14 +591,11 @@ def forgot():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         acc = db.session.scalar(db.select(Account).where(Account.email == email))
-        if acc and acc.active:
+        if acc and acc.active and not _reset_sent_recently(acc):
             # The token carries part of the current hash, so it stops working once used.
             token = _reset_serializer().dumps({"id": acc.id, "h": (acc.password_hash or "")[-12:]})
-            link = current_app.config["PUBLIC_URL"].rstrip("/") + url_for("views.reset", token=token)
-            send(acc.email, "Belcentra: reset your password / réinitialiser votre mot de passe",
-                 f"To choose a new password, open this link within an hour:\n{link}\n\n"
-                 f"Pour choisir un nouveau mot de passe, ouvrez ce lien dans l’heure :\n{link}\n\n"
-                 "If you didn't ask for this, ignore this email. / Si vous n’avez rien demandé, ignorez ce courriel.")
+            from .welcome import send_reset
+            send_reset(acc, current_app.config["PUBLIC_URL"].rstrip("/") + url_for("views.reset", token=token))
             record("reset-requested", acc)
             db.session.commit()
         flash(t("If that email has a Belcentra account, we've sent a link to reset the password.",
