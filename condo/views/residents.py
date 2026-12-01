@@ -179,7 +179,12 @@ def new():
         if not errors:
             db.session.add(user)
             db.session.commit()
-            flash(_("Account for %(name)s created.", name=user.name), "success")
+            from .. import central
+            if central.configured():  # belcentra.com emails new people a link to choose their password
+                flash(_("Account for %(name)s created. They will receive an email from Belcentra to choose their password.",
+                        name=user.name), "success")
+            else:
+                flash(_("Account for %(name)s created.", name=user.name), "success")
             return redirect(safe_back() or url_for("directory.accounts"))
         for e in errors:
             flash(e, "error")

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title_en %}Welcome{% endblock %}{% block title_fr %}Bienvenue{% endblock %}
+{% block box %}
+<h1>{{ t("Welcome to Belcentra", "Bienvenue sur Belcentra") }}</h1>
+<p class="sub">{{ t("Choose your password. You will sign in with " ~ person.email ~ ".", "Choisissez votre mot de passe. Vous vous connecterez avec " ~ person.email ~ ".") }}</p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label class="field">{{ t("Password (10 characters or more)", "Mot de passe (10 caractères ou plus)") }}<input type="password" name="new" required minlength="10" autocomplete="new-password" autofocus></label>
+  <label class="field">{{ t("Confirm password", "Confirmer le mot de passe") }}<input type="password" name="confirm" required autocomplete="new-password"></label>
+  <button class="btn-full">{{ t("Save and continue", "Enregistrer et continuer") }}</button>
+</form>
+{% endblock %}

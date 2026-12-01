@@ -209,3 +209,12 @@ def test_belcentra_admin_always_has_a_way_back(central_app, client):
     client.post("/logout")
     client.get(f"/auth/handoff?pass={make_pass(nonce='n-21')}")
     assert 'class="admin-bar"' not in client.get("/").data.decode()  # nobody else sees it
+
+
+def test_board_is_told_a_welcome_email_goes_out(central_app, client):
+    from condo.models import Unit
+    client.get(f"/auth/handoff?pass={make_pass(email='admin@test.com', nonce='n-30', lang='en')}")
+    u = db.session.scalar(db.select(Unit).where(Unit.number == "201"))
+    client.post("/residents/new", data={"name": "Carol", "email": "carol@test.com", "role": "owner",
+                                       "password": "password123", "unit_id": str(u.id)})
+    assert "receive an email from Belcentra" in client.get("/").data.decode()

@@ -408,3 +408,52 @@ def test_admin_pages_are_hidden_from_everyone_else(app):
 def test_admin_forms_need_the_form_token(app):
     c = admin_client(app)
     assert c.post("/admin/condo/condo5077/sections", data={"votes": "1"}).status_code == 400
+
+
+def test_new_people_get_a_welcome_email_to_choose_their_password(app):
+    app.config["MAIL_ENABLED"] = True
+    app.config["RESEND_API_KEY"] = "re_test"
+    import accounts.mail as mail
+    sent = []
+    orig = mail.urllib.request.urlopen
+
+    class Ok:
+        status = 200
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    mail.urllib.request.urlopen = lambda req, timeout=10: sent.append(json.loads(req.data)) or Ok()
+    try:
+        c = app.test_client()
+        # The condo's first list: people who already had a sign-in there are moved, no emails.
+        _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [{"email": "old@x.example", "name": "Old"}]})
+        assert sent == []
+        # Someone new afterwards: one welcome email, French and English, with a link and no password.
+        r = _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [
+            {"email": "old@x.example", "name": "Old"}, {"email": "new@x.example", "name": "Léa Martin", "role": "Owner"}]})
+        assert r.get_json()["need_passwords"] == ["old@x.example"]  # the new person chooses their own
+        assert len(sent) == 1 and sent[0]["to"] == ["new@x.example"]
+        msg = sent[0]
+        assert "Condo 5077" in msg["subject"] and "Bonjour Léa Martin" in msg["text"] and "Hello Léa Martin" in msg["text"]
+        assert "password" not in msg["text"].split("Your sign-in")[0].lower().replace("choose your password", "")
+        link = re.search(r"https?://\S+/welcome/\S+", msg["text"]).group(0)
+        path = link.split("belcentra.com", 1)[1]
+        # Later lists don't send it again, and don't fill in a password for them either.
+        _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [
+            {"email": "old@x.example"}, {"email": "new@x.example", "password_hash": "pbkdf2:sha256:1$x$y"}]})
+        assert len(sent) == 1
+        acc = db.session.scalar(db.select(Account).where(Account.email == "new@x.example"))
+        assert acc.password_hash is None
+        # The link: choose a password once, then sign in.
+        assert "Welcome to Belcentra" in c.get(path).data.decode()
+        assert post(c, path, new="my own password", confirm="my own password").headers["Location"].endswith("/sign-in")
+        assert c.get(path).headers["Location"].endswith("/sign-in")  # used: no longer works
+        assert sign_in(c, "new@x.example", "my own password").headers["Location"].endswith("/condos")
+    finally:
+        mail.urllib.request.urlopen = orig
+
+
+def test_no_welcome_email_while_email_is_off_so_the_board_password_still_works(app):
+    c = app.test_client()
+    _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [{"email": "old@x.example"}]})
+    r = _api(c, "/api/members/sync", "condo5077", "k-5077", {"members": [{"email": "old@x.example"}, {"email": "b@x.example"}]})
+    assert "b@x.example" in r.get_json()["need_passwords"]  # the board's temporary password is used, as today

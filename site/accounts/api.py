@@ -20,7 +20,7 @@ def _payload():
         abort(400)
 
 
-def _account(email, name=""):
+def _account(email, name="", created=None):
     email = (email or "").strip().lower()
     if "@" not in email:
         abort(400)
@@ -28,6 +28,8 @@ def _account(email, name=""):
     if acc is None:
         acc = Account(email=email, name=name or email)
         db.session.add(acc)
+        if created is not None:
+            created.append(acc)
     return acc
 
 
@@ -55,12 +57,17 @@ def sync_members():
     sent, only fill in accounts that don't have a password yet (first move to central sign-in)."""
     slug, data = _payload()
     _apply_renames(slug, data.get("renames") or [])
+    from .welcome import send_welcome, waiting_ids
+    # A condo's very first list moves people who already had a sign-in there: no welcome emails for them.
+    first_list = db.session.scalar(db.select(Membership.id).where(Membership.condo == slug).limit(1)) is None
+    created = []
+    waiting = waiting_ids()  # sent a welcome link: they choose their own password
     listed = {}
     for item in data.get("members", []):
-        acc = _account(item.get("email"), item.get("name"))
+        acc = _account(item.get("email"), item.get("name"), created)
         if item.get("name"):
             acc.name = item["name"]
-        if item.get("password_hash") and not acc.password_hash:
+        if item.get("password_hash") and not acc.password_hash and acc.id not in waiting:
             acc.password_hash = item["password_hash"]
             acc.must_change_password = bool(item.get("must_change"))
         m = next((m for m in acc.memberships if m.condo == slug), None)
@@ -83,8 +90,19 @@ def sync_members():
     if stats:
         info.counted_at = utcnow()
     db.session.commit()
-    # Accounts still without a password: the condo sends those hashes once (first move to central sign-in).
-    need = sorted(e for e, m in listed.items() if m.active and not m.account.password_hash)
+    # New people (after a condo's first list) get a welcome email with a link to choose their own password.
+    if not first_list:
+        from .handoff import condo as condo_info
+        condo_name = (condo_info(slug) or {}).get("name", slug)
+        for acc in created:
+            m = listed.get(acc.email)
+            if m is not None and m.active and not acc.password_hash:
+                send_welcome(acc, condo_name)
+        db.session.commit()
+    # Accounts still without a password: the condo sends those hashes once (first move to central sign-in),
+    # except people who were sent a welcome link: they choose their own.
+    waiting = waiting_ids()
+    need = sorted(e for e, m in listed.items() if m.active and not m.account.password_hash and m.account.id not in waiting)
     return jsonify(ok=True, members=len(listed), need_passwords=need, sections_off=info.sections_off or [])
 
 

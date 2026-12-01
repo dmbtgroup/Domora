@@ -256,7 +256,7 @@ def privacy_fr():
 def robots():
     site = current_app.config["PUBLIC_URL"].rstrip("/")
     body = "\n".join(["User-agent: *", "Allow: /",
-                      *[f"Disallow: {p}" for p in ("/sign-in", "/condos", "/go/", "/account/", "/two-step/", "/password/",
+                      *[f"Disallow: {p}" for p in ("/sign-in", "/condos", "/go/", "/account/", "/two-step/", "/password/", "/welcome/",
                                                    "/terms/accept", "/signed-out", "/api/")],
                       f"Sitemap: {site}/sitemap.xml", ""])
     return current_app.response_class(body, mimetype="text/plain")
@@ -594,6 +594,35 @@ def forgot():
                 "Si ce courriel a un compte Belcentra, nous avons envoyé un lien pour réinitialiser le mot de passe."), "info")
         return redirect(url_for("views.sign_in"))
     return render_template("forgot.html")
+
+
+@bp.route("/welcome/<token>", methods=["GET", "POST"])
+def welcome(token):
+    """From the welcome email: a new person chooses their own password (the link works once, for 7 days)."""
+    from .welcome import WELCOME_DAYS, serializer
+    try:
+        data = serializer().loads(token, max_age=WELCOME_DAYS * 86400)
+    except BadSignature:
+        data = None
+    acc = db.session.get(Account, data["id"]) if data else None
+    if acc is None or not acc.active or (acc.password_hash or "")[-12:] != data["h"]:
+        flash(t("That link has expired or was already used. Use “Forgot password?” to get a new one.",
+                "Ce lien a expiré ou a déjà servi. Utilisez « Mot de passe oublié? » pour en recevoir un nouveau."), "error")
+        return redirect(url_for("views.sign_in"))
+    if request.method == "POST":
+        new, confirm = request.form.get("new", ""), request.form.get("confirm", "")
+        if len(new) < 10:
+            flash(t("Choose at least 10 characters.", "Choisissez au moins 10 caractères."), "error")
+        elif new != confirm:
+            flash(t("The two passwords don't match.", "Les deux mots de passe ne correspondent pas."), "error")
+        else:
+            acc.set_password(new)
+            acc.must_change_password, acc.failed_logins, acc.locked_until = False, 0, None
+            record("welcome-password-set", acc)
+            db.session.commit()
+            flash(t("Your password is saved. Sign in to open your condo.", "Votre mot de passe est enregistré. Connectez-vous pour ouvrir votre copropriété."), "success")
+            return redirect(url_for("views.sign_in"))
+    return render_template("welcome.html", person=acc)
 
 
 @bp.route("/password/reset/<token>", methods=["GET", "POST"])
