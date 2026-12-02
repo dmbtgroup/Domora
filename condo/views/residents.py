@@ -25,6 +25,9 @@ def _apply_form(user, form, creating):
     if current_app.config.get("DEMO"):  # passwords are fixed in the demo
         from ..demo import DEMO_PASSWORD
         password = DEMO_PASSWORD if creating else ""
+    from .. import central
+    if creating and central.configured() and not password:
+        password = generate_password()  # never used: they choose theirs from the welcome email
 
     if not name:
         errors.append(_("Name is required."))
@@ -90,6 +93,9 @@ def generate_password():
 def set_password(user_id):
     """The board sets (or generates) a password for one account."""
     user = db.session.get(User, user_id) or abort(404)
+    from .. import central
+    if central.configured():  # passwords are chosen by the person, from an email link
+        return redirect(url_for("residents.edit", user_id=user.id))
     if _demo_locked():
         return redirect(url_for("residents.edit", user_id=user.id))
     if user.id == current_user.id:
@@ -113,6 +119,29 @@ def set_password(user_id):
         return render_template("residents/password_done.html", user=user,
                                password=password if generated else None)
     return render_template("residents/password.html", user=user, form={"must_change": True})
+
+
+@bp.route("/<int:user_id>/password-email", methods=["POST"])
+@board_required
+def password_email(user_id):
+    """With belcentra.com sign-in: email the person a link to choose a new password (the board confirmed first)."""
+    from .. import central
+    user = db.session.get(User, user_id) or abort(404)
+    back = safe_back() or url_for("residents.edit", user_id=user.id)
+    if not central.configured() or _demo_locked():
+        return redirect(back)
+    if user.id == current_user.id:
+        flash(_("Change your own password from My profile."), "info")
+        return redirect(url_for("auth.account"))
+    result = central.send_password_email(user)
+    if result == "sent":
+        flash(_("Email sent to %(email)s. The link to choose a new password works for one hour.", email=user.email), "success")
+    elif result == "recent":
+        flash(_("An email was already sent to %(email)s a few minutes ago. Ask them to check their inbox and spam folder.",
+                email=user.email), "info")
+    else:
+        flash(_("The email couldn’t be sent. Try again in a few minutes, or contact Belcentra support."), "error")
+    return redirect(back)
 
 
 @bp.route("/<int:user_id>/access", methods=["POST"])
@@ -145,6 +174,9 @@ def access(user_id):
 def reset_password(user_id):
     """One click: a temporary password, shown once, that the person must replace at their next sign-in."""
     user = db.session.get(User, user_id) or abort(404)
+    from .. import central
+    if central.configured():  # passwords are chosen by the person, from an email link
+        return redirect(url_for("residents.edit", user_id=user.id))
     if _demo_locked():
         return redirect(url_for("residents.edit", user_id=user.id))
     if user.id == current_user.id:

@@ -576,6 +576,20 @@ def _reset_serializer():
 RESET_EVERY_MINUTES = 5
 
 
+def send_reset_email(acc, by=None):
+    """A link to choose a new password, valid one hour, at most one every few minutes per account.
+    Used by "Forgot password?" and by a condo's board. Returns "sent", "recent" or "failed"."""
+    if _reset_sent_recently(acc):
+        return "recent"
+    # The token carries part of the current hash, so it stops working once used.
+    token = _reset_serializer().dumps({"id": acc.id, "h": (acc.password_hash or "")[-12:]})
+    from .welcome import send_reset
+    sent = send_reset(acc, current_app.config["PUBLIC_URL"].rstrip("/") + url_for("views.reset", token=token))
+    record("reset-requested", acc, f"by {by}" if by else None)
+    db.session.commit()
+    return "sent" if sent else "failed"
+
+
 def _reset_sent_recently(acc):
     """At most one reset email per account every few minutes: nobody can flood someone's inbox."""
     from .models import Event
@@ -591,13 +605,8 @@ def forgot():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         acc = db.session.scalar(db.select(Account).where(Account.email == email))
-        if acc and acc.active and not _reset_sent_recently(acc):
-            # The token carries part of the current hash, so it stops working once used.
-            token = _reset_serializer().dumps({"id": acc.id, "h": (acc.password_hash or "")[-12:]})
-            from .welcome import send_reset
-            send_reset(acc, current_app.config["PUBLIC_URL"].rstrip("/") + url_for("views.reset", token=token))
-            record("reset-requested", acc)
-            db.session.commit()
+        if acc and acc.active:
+            send_reset_email(acc)
         flash(t("If that email has a Belcentra account, we've sent a link to reset the password.",
                 "Si ce courriel a un compte Belcentra, nous avons envoyé un lien pour réinitialiser le mot de passe."), "info")
         return redirect(url_for("views.sign_in"))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 01:15+0000\n"
+"POT-Creation-Date: 2026-12-02 01:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -587,6 +587,10 @@ msgstr "Montants saisis par unité"
 
 msgid "An amenity with that name already exists."
 msgstr "Un équipement porte déjà ce nom."
+
+#, python-format
+msgid "An email was already sent to %(email)s a few minutes ago. Ask them to check their inbox and spam folder."
+msgstr "Un courriel a déjà été envoyé à %(email)s il y a quelques minutes. Demandez-lui de vérifier sa boîte de réception et ses indésirables."
 
 msgid "Announcement deleted."
 msgstr "Avis supprimé."
@@ -1545,6 +1549,10 @@ msgstr "Écrire à tous (%(emails)s)"
 #, python-format
 msgid "Email all (%(n)s)"
 msgstr "Écrire à tous (%(n)s)"
+
+#, python-format
+msgid "Email sent to %(email)s. The link to choose a new password works for one hour."
+msgstr "Courriel envoyé à %(email)s. Le lien pour choisir un nouveau mot de passe fonctionne pendant une heure."
 
 #, python-format
 msgid "Email the board (%(emails)s)"
@@ -3385,6 +3393,17 @@ msgstr "Choisir une unité…"
 msgid "Select…"
 msgstr "Choisir…"
 
+#, python-format
+msgid "Send %(email)s an email with a link to choose a new password. The link works for one hour; their current password keeps working until then."
+msgstr "Envoyez à %(email)s un courriel avec un lien pour choisir un nouveau mot de passe. Le lien fonctionne pendant une heure; son mot de passe actuel fonctionne jusque-là."
+
+msgid "Send a password email"
+msgstr "Envoyer un courriel de mot de passe"
+
+#, python-format
+msgid "Send an email to %(email)s to choose a new password?"
+msgstr "Envoyer un courriel à %(email)s pour choisir un nouveau mot de passe?"
+
 msgid "Send quote to the board"
 msgstr "Envoyer la soumission au conseil"
 
@@ -3643,6 +3662,9 @@ msgstr "L’échéance est déjà passée. Modifiez le brouillon et choisissez u
 msgid "The deadline must be in the future."
 msgstr "L’échéance doit être dans le futur."
 
+msgid "The email couldn’t be sent. Try again in a few minutes, or contact Belcentra support."
+msgstr "Le courriel n’a pas pu être envoyé. Réessayez dans quelques minutes ou communiquez avec le soutien Belcentra."
+
 msgid "The end date is before the start date."
 msgstr "La date de fin est antérieure à la date de début."
 
@@ -3736,6 +3758,9 @@ msgstr "Cette personne ne peut pas ouvrir le portail."
 
 msgid "They sign in with"
 msgstr "La personne se connecte avec"
+
+msgid "They will receive an email from Belcentra with a link to choose their password."
+msgstr "Cette personne recevra un courriel de Belcentra avec un lien pour choisir son mot de passe."
 
 msgid "They'll only see these parts of the portal, plus notices and documents shared with everyone."
 msgstr "Elle ne verra que ces sections du portail, ainsi que les avis et documents partagés avec tout le monde."

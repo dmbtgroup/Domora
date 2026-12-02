@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 01:15+0000\n"
+"POT-Creation-Date: 2026-12-02 01:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -616,6 +616,12 @@ msgid "Amounts I enter per unit"
 msgstr ""
 
 msgid "An amenity with that name already exists."
+msgstr ""
+
+#, python-format
+msgid ""
+"An email was already sent to %(email)s a few minutes ago. Ask them to "
+"check their inbox and spam folder."
 msgstr ""
 
 msgid "Announcement deleted."
@@ -1607,6 +1613,12 @@ msgstr ""
 
 #, python-format
 msgid "Email all (%(n)s)"
+msgstr ""
+
+#, python-format
+msgid ""
+"Email sent to %(email)s. The link to choose a new password works for one "
+"hour."
 msgstr ""
 
 #, python-format
@@ -3500,6 +3512,19 @@ msgstr ""
 msgid "Select…"
 msgstr ""
 
+#, python-format
+msgid ""
+"Send %(email)s an email with a link to choose a new password. The link "
+"works for one hour; their current password keeps working until then."
+msgstr ""
+
+msgid "Send a password email"
+msgstr ""
+
+#, python-format
+msgid "Send an email to %(email)s to choose a new password?"
+msgstr ""
+
 msgid "Send quote to the board"
 msgstr ""
 
@@ -3773,6 +3798,11 @@ msgstr ""
 msgid "The deadline must be in the future."
 msgstr ""
 
+msgid ""
+"The email couldn’t be sent. Try again in a few minutes, or contact "
+"Belcentra support."
+msgstr ""
+
 msgid "The end date is before the start date."
 msgstr ""
 
@@ -3881,6 +3911,11 @@ msgid "They can’t open the portal."
 msgstr ""
 
 msgid "They sign in with"
+msgstr ""
+
+msgid ""
+"They will receive an email from Belcentra with a link to choose their "
+"password."
 msgstr ""
 
 msgid ""

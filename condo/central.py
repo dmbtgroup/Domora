@@ -119,6 +119,15 @@ def set_password(user):
     return status != 409
 
 
+def send_password_email(user):
+    """Ask belcentra.com to email this person a link to choose a new password (like "Forgot password?").
+    Returns "sent", "recent" (one already went out a few minutes ago) or "failed"."""
+    status, data = _call("/api/reset-link", {"email": user.email.lower()})
+    if status == 200:
+        return "sent"
+    return "recent" if status == 429 and data.get("reason") == "recent" else "failed"
+
+
 # --- push after any change to accounts or board positions ---------------------------------------------------
 
 def _before_flush(session, _ctx, _instances):

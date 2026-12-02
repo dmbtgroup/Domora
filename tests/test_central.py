@@ -81,13 +81,19 @@ def test_account_changes_are_sent_with_new_passwords_only(central_app, admin_cli
     assert by_email["admin@test.com"]["board"] is True and by_email["alice@test.com"]["board"] is False
 
 
-def test_board_reset_refused_for_people_in_other_condos(central_app, admin_client):
-    u = User(email="multi@test.com", name="Multi", role="owner")
-    u.set_password("password123")
-    db.session.add(u)
-    db.session.commit()
-    resp = admin_client.post(f"/residents/{u.id}/reset-password")
-    assert resp.status_code == 302 and "Forgot password" in admin_client.get(resp.headers["Location"]).data.decode()
+def test_board_sends_a_password_email_instead_of_setting_passwords(central_app, admin_client):
+    alice = db.session.scalar(db.select(User).where(User.email == "alice@test.com"))
+    before = alice.password_hash
+    page = admin_client.get(f"/residents/{alice.id}/edit").data.decode()
+    assert "Send a password email" in page and "Reset password" not in page and "Set a password" not in page
+    # the old pages no longer change anyone's password
+    admin_client.post(f"/residents/{alice.id}/reset-password")
+    admin_client.post(f"/residents/{alice.id}/password", data={"password": "something new 1", "confirm": "something new 1"})
+    assert db.session.get(User, alice.id).password_hash == before
+    central_app.central_calls.clear()
+    resp = admin_client.post(f"/residents/{alice.id}/password-email")
+    assert central_app.central_calls == [("/api/reset-link", {"email": "alice@test.com"})]
+    assert "Email sent to alice@test.com" in admin_client.get(resp.headers["Location"]).data.decode()
 
 
 def test_off_by_default(app, client):
@@ -218,3 +224,12 @@ def test_board_is_told_a_welcome_email_goes_out(central_app, client):
     client.post("/residents/new", data={"name": "Carol", "email": "carol@test.com", "role": "owner",
                                        "password": "password123", "unit_id": str(u.id)})
     assert "receive an email from Belcentra" in client.get("/").data.decode()
+
+
+def test_new_login_needs_no_password_with_belcentra_sign_in(central_app, admin_client):
+    from condo.models import Unit
+    page = admin_client.get("/residents/new").data.decode()
+    assert 'name="password"' not in page and "link to choose their password" in page
+    u = db.session.scalar(db.select(Unit).where(Unit.number == "201"))
+    admin_client.post("/residents/new", data={"name": "Dana", "email": "dana@test.com", "role": "owner", "unit_id": str(u.id)})
+    assert db.session.scalar(db.select(User).where(User.email == "dana@test.com")) is not None

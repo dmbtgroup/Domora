@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, icon_link, icon_post %}
-{% from "_macros.html" import csrf, access_box with context %}
+{% from "_macros.html" import csrf, access_box, password_email_box with context %}
 {% block title %}{{ _('Edit %(name)s', name=owner.name) if owner else (_('Add a tenant') if form.get('role') == 'tenant' else _('Add an owner')) }}{% if unit %} {% trans number=unit.number %}· Unit {{ number }}{% endtrans %}{% endif %}{% endblock %}
 {% block content %}
 <h1>{{ _('Edit %(name)s', name=owner.name) if owner else (_('Add a tenant') if form.get('role') == 'tenant' else _('Add an owner')) }}{% if unit %} <span class="muted">{% trans number=unit.number %}· Unit {{ number }}{% endtrans %}</span>{% endif %}</h1>
@@ -43,6 +43,7 @@
     {% if login.id == current_user.id %}
       <p class="muted">{% trans %}Change your own password from My profile.{% endtrans %} <a href="{{ url_for('auth.account') }}">{% trans %}My profile{% endtrans %}</a></p>
     {% else %}
+    {% if central_configured %}{{ password_email_box(login) }}{% else %}
     {% if demo %}<p class="demo-note">{% trans %}Passwords can't be changed in the demo.{% endtrans %}</p>{% endif %}
     <div class="choice{{ ' demo-locked' if demo }}"{{ ' inert' if demo }}>
       <div>
@@ -59,6 +60,7 @@
         </form>
       </div>
     </div>
+    {% endif %}
     {% endif %}
     {% if login.id != current_user.id and not demo %}{{ access_box(login) }}{% endif %}
   {% elif owner.email and owner.role != 'contact' %}

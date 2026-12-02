@@ -125,3 +125,21 @@ def password():
     record("password-set", acc, f"by {slug}")
     db.session.commit()
     return jsonify(ok=True)
+
+
+@bp.post("/reset-link")
+def reset_link():
+    """A condo's board asks belcentra.com to email someone a link to choose a new password (like "Forgot
+    password?"). Only for people who belong to that condo; the link goes to the person's own address."""
+    from flask import current_app
+    from .views import send_reset_email
+    slug, data = _payload()
+    acc = db.session.scalar(db.select(Account).where(Account.email == (data.get("email") or "").strip().lower()))
+    if acc is None or not acc.active or not any(m.condo == slug and m.active for m in acc.memberships):
+        abort(404)
+    if not current_app.config.get("MAIL_ENABLED"):
+        return jsonify(ok=False, reason="email_off"), 503
+    result = send_reset_email(acc, by=slug)
+    if result == "sent":
+        return jsonify(ok=True)
+    return jsonify(ok=False, reason=result), 429 if result == "recent" else 502

@@ -90,3 +90,14 @@
   {% endif %}
 </div>
 {% endmacro %}
+
+{% macro password_email_box(login) %}
+<div class="choice"><div>
+  <h3>{% trans %}Password{% endtrans %}</h3>
+  <p class="muted">{% trans email=login.email %}Send {{ email }} an email with a link to choose a new password. The link works for one hour; their current password keeps working until then.{% endtrans %}</p>
+  <form method="post" action="{{ url_for('residents.password_email', user_id=login.id, back=here()) }}"
+        onsubmit="return confirm({{ _('Send an email to %(email)s to choose a new password?', email=login.email)|tojson|forceescape }})">
+    {{ csrf() }}<button class="btn">{% trans %}Send a password email{% endtrans %}</button>
+  </form>
+</div></div>
+{% endmacro %}

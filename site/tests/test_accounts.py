@@ -471,3 +471,18 @@ def test_forgot_password_same_answer_for_everyone_and_at_most_one_email_every_5_
     m = mails[0]
     assert m["text"].startswith("Bonjour") and "Hello" in m["text"] and "/password/reset/" in m["html"]
     assert m["text"].index("Bonjour") < m["text"].index("Hello")
+
+
+def test_a_condo_board_can_have_belcentra_email_a_password_link(app):
+    add("p@x.example", memberships=[("condo5077", "Owner", False)])
+    add("other@x.example", memberships=[("jardins", "Owner", False)])
+    c = app.test_client()
+    app.config["MAIL_ENABLED"] = False
+    assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).status_code == 503  # email off
+    app.config["MAIL_ENABLED"] = True
+    assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "other@x.example"}).status_code == 404  # not theirs
+    assert _api(c, "/api/reset-link", "condo5077", "wrong", {"email": "p@x.example"}).status_code == 403
+    r = _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"})
+    assert r.status_code == 502 or r.get_json() == {"ok": True}  # no Resend key in tests: kept, counted as not sent
+    assert [m["to"] for m in app.extensions["sent_mail"]] == ["p@x.example"]
+    assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).get_json()["reason"] == "recent"
