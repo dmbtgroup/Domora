@@ -3,7 +3,7 @@
 {% from "_icons.html" import icon_link, icon_post %}
 {% block title %}{{ tabs[tab] }}{% endblock %}
 {% block content %}
-<div class="head"><h1>{% trans %}Projects &amp; Maintenance{% endtrans %}</h1>
+<div class="head"><h1>{% if tabs|length == 1 %}{{ tabs[tab] }}{% else %}{% trans %}Projects &amp; Maintenance{% endtrans %}{% endif %}</h1>
   {% if tab == 'projects' %}{% if can_add_projects %}{{ icon_link('plus', url_for('maintenance.new', kind='project'), _('New project'), cls='primary') }}{% endif %}
   {% else %}{{ icon_link('plus', url_for('maintenance.new'), _('New request'), cls='primary') }}{% endif %}</div>
 {% include "maintenance/_tabs.html" %}

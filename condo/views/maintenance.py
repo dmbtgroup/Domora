@@ -25,6 +25,16 @@ def sees_all(user=None):
     return is_board(user) or user.can("maintenance")
 
 
+def own_requests_only(user=None):
+    """Tenants follow only the requests they made themselves: no building projects, no routine."""
+    user = user or current_user
+    return user.role == "tenant" and not sees_all(user)
+
+
+def tabs_for(user=None):
+    return {"maintenance": TABS["maintenance"]} if own_requests_only(user) else TABS
+
+
 def can_add_projects(user=None):
     """Projects are building work the board plans; residents follow them but don't create them."""
     return sees_all(user)
@@ -33,6 +43,8 @@ def can_add_projects(user=None):
 def _visible(req):
     """The board and repair staff see everything; residents see their unit's requests, their own,
     and the building's projects."""
+    if own_requests_only():
+        return req.submitted_by_id == current_user.id
     return (sees_all() or req.submitted_by_id == current_user.id
             or (req.unit_id is not None and req.unit_id == current_user.unit_id)
             or (req.kind == "project" and req.unit_id is None))
@@ -50,6 +62,8 @@ def _tell_unit_side(req, title, body=None):
 
 def _visible_requests():
     base = db.select(MaintenanceRequest)
+    if own_requests_only():
+        return base.where(MaintenanceRequest.submitted_by_id == current_user.id)
     if not sees_all():
         conds = [MaintenanceRequest.submitted_by_id == current_user.id,
                  db.and_(MaintenanceRequest.kind == "project", MaintenanceRequest.unit_id.is_(None))]
@@ -72,9 +86,10 @@ def tab_counts():
 @bp.route("/")
 @login_required
 def index():
-    tab = request.args.get("tab", "projects")
-    if tab not in TABS:
-        tab = "projects"
+    tabs = tabs_for()
+    tab = request.args.get("tab", next(iter(tabs)))
+    if tab not in tabs:
+        tab = next(iter(tabs))
     if tab == "routine":
         return routine_index()
     status = request.args.get("status", "active")
@@ -92,7 +107,7 @@ def index():
     elif status in REQUEST_STATUSES:
         stmt = stmt.where(MaintenanceRequest.status == status)
     requests_ = db.session.scalars(stmt).all()
-    return render_template("maintenance/index.html", requests=requests_, status=status, tab=tab, tabs=TABS,
+    return render_template("maintenance/index.html", requests=requests_, status=status, tab=tab, tabs=tabs,
                            counts=counts, groups=groups, can_add_projects=can_add_projects(),
                            statuses=REQUEST_STATUSES, priorities=REQUEST_PRIORITIES)
 
@@ -723,6 +738,8 @@ def routine_new():
 @bp.route("/routine/<int:task_id>")
 @login_required
 def routine_detail(task_id):
+    if own_requests_only():
+        abort(404)
     task = _routine(task_id)
     return render_template("maintenance/routine_detail.html", task=task, states=ROUTINE_STATE_LABELS, accept=files.ACCEPT,
                            can_manage=can_manage_routine(), today=_date.today())

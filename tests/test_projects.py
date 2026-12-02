@@ -130,3 +130,35 @@ def test_resolve_a_repair_with_invoice_and_photos_owners_see_only_photos(app, ad
     photo = next(f for f in req.work_files if f.kind == "after")
     assert admin_client.get(f"/maintenance/files/{invoice.id}").status_code == 403
     assert admin_client.get(f"/maintenance/files/{photo.id}").status_code == 200
+
+
+def test_tenants_see_only_the_requests_they_made(app, client):
+    with app.app_context():
+        bob = db.session.scalar(db.select(User).where(User.email == "bob@test.com"))
+        alice = db.session.scalar(db.select(User).where(User.email == "alice@test.com"))
+        mine = MaintenanceRequest(title="Bob's dripping tap", description="x", category="Other", kind="maintenance",
+                                  status="open", submitted_by=bob, unit=bob.unit)
+        unit_other = MaintenanceRequest(title="Broken window", description="x", category="Other", kind="maintenance",
+                                        status="open", submitted_by=alice, unit=bob.unit)
+        project = MaintenanceRequest(title="Roof repair", description="x", category="Other", kind="project",
+                                     status="open", submitted_by=alice)
+        db.session.add_all([mine, unit_other, project])
+        db.session.commit()
+        ids = mine.id, unit_other.id, project.id
+    login(client, "bob@test.com")
+    page = client.get("/maintenance/").get_data(as_text=True)
+    assert "Bob&#39;s dripping tap" in page or "Bob's dripping tap" in page
+    assert "Broken window" not in page and "Roof repair" not in page
+    assert "?tab=projects" not in page and "?tab=routine" not in page and "Projects &amp; Maintenance" not in page
+    assert client.get(f"/maintenance/{ids[0]}").status_code == 200
+    assert client.get(f"/maintenance/{ids[1]}").status_code in (403, 404)
+    assert client.get(f"/maintenance/{ids[2]}").status_code in (403, 404)
+    assert "Roof repair" not in client.get("/maintenance/?tab=projects").get_data(as_text=True)
+
+
+def test_owners_still_follow_the_building_projects(app, alice_client):
+    alice = db.session.scalar(db.select(User).where(User.email == "alice@test.com"))
+    db.session.add(MaintenanceRequest(title="Roof repair", description="x", category="Other", kind="project",
+                                      status="open", submitted_by=alice))
+    db.session.commit()
+    assert "Roof repair" in alice_client.get("/maintenance/?tab=projects").get_data(as_text=True)

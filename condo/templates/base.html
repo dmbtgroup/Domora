@@ -56,7 +56,11 @@
   {% elif current_user.unit_id and current_user.role != 'tenant' %}
     {% set _ignored = nav_items.append(('accounting', url_for('billing.my_account'), _('Statement'), _('Statement'), ep.startswith('billing'))) %}
   {% endif %}
+  {% if current_user.role == 'tenant' and not nav_board %}
+  {% set _ignored = nav_items.append(('projects', url_for('maintenance.index'), _('Maintenance'), _('Maintenance'), ep.startswith('maintenance'))) %}
+  {% else %}
   {% set _ignored = nav_items.append(('projects', url_for('maintenance.index'), _('Projects &amp; Maintenance'), _('Projects'), ep.startswith(('maintenance', 'partners')))) %}
+  {% endif %}
   {% if current_user.unit_id and nav_board %}{% set _ignored = nav_items.append(('directory', url_for('directory.board'), _('Directory'), _('Directory'), ep.startswith(('directory', 'residents')))) %}{% endif %}
   {% if current_user.role == 'owner' or nav_board %}{% set _ignored = nav_items.append(('reimburse', url_for('reimbursements.index'), _('Reimbursements'), _('Refunds'), ep.startswith('reimbursements'))) %}{% endif %}
 {% endif %}

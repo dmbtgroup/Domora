@@ -11,7 +11,7 @@ from .directory import board_members
 from .reimbursements import is_accounting, is_president
 from .documents import current_building_insurance
 from .insurance import can_manage_group
-from .maintenance import can_decide
+from .maintenance import can_decide, own_requests_only
 
 bp = Blueprint("dashboard", __name__)
 
@@ -78,7 +78,9 @@ def index():
     my_requests = []
     if unit:
         my_requests = db.session.scalars(
-            db.select(MaintenanceRequest).where(MaintenanceRequest.unit_id == unit.id)
+            db.select(MaintenanceRequest).where(
+                MaintenanceRequest.submitted_by_id == current_user.id if own_requests_only()
+                else MaintenanceRequest.unit_id == unit.id)
             .order_by(MaintenanceRequest.created_at.desc()).limit(5)
         ).all()
     my_bookings = db.session.scalars(

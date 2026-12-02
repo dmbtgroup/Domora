@@ -159,6 +159,10 @@ def _fill(c, units, board, today, fiscal_start):
             (None, "Porte d'entrée qui ne se referme pas", "Common area", "normal", "Le ferme-porte doit être ajusté.")):
         c.post("/maintenance/new", data={"title": title, "category": cat, "priority": prio, "description": desc,
                                          "unit_id": str(units[unit].id) if unit else "", "location": ""})
+    tenant = db.session.scalar(db.select(User).where(User.email == "locataire@demo.example"))
+    db.session.add(MaintenanceRequest(title="Robinet de cuisine qui fuit", category="Plumbing", priority="normal",
+                                      kind="maintenance", status="in_progress", unit=units["202"], owner_approval="approved",
+                                      submitted_by=tenant, description="Le robinet goutte même lorsqu'il est fermé."))
     db.session.commit()
 
     # Routine maintenance.
@@ -182,7 +186,7 @@ def _fill(c, units, board, today, fiscal_start):
         c.post("/maintenance/partners/new", data={"name": name, "trade": trade, "contact_name": contact, "phone": phone,
                                                   "website": site, "licence": "5600-0000-01" if trade == "roofing" else "",
                                                   "active": "1"})
-    from .models import MaintenanceRequest, Partner
+    from .models import Partner
     roof = db.session.scalar(db.select(MaintenanceRequest).where(MaintenanceRequest.title == "Réfection de la toiture"))
     for name, amount in (("Toitures Horizon", "24,000"), ("Couvreurs Montréal Démo", "26,750")):
         partner = db.session.scalar(db.select(Partner).where(Partner.name == name))
