@@ -95,7 +95,7 @@
   <a class="btn small" href="{{ url_for('documents.download', doc_id=d.id) }}" target="_blank" rel="noopener">{% trans %}View policy{% endtrans %}</a>
 </div>
 {% elif current_user.is_admin %}
-<div class="flash flash-error">{% trans %}No building insurance policy is on file.{% endtrans %} <a href="{{ url_for('documents.new', category='insurance') }}">{% trans %}Upload it in Documents{% endtrans %}</a> {% trans %}so owners and tenants can see it.{% endtrans %}</div>
+<div class="flash flash-error">{% trans %}No building insurance policy is on file.{% endtrans %} <a href="{{ url_for('documents.new', category='insurance') }}">{% trans %}Upload it in Documents{% endtrans %}</a> {% trans %}so owners can see it.{% endtrans %}</div>
 {% endif %}
 </div>
 {% endblock %}

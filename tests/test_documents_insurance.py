@@ -43,7 +43,7 @@ def test_upload_and_view_documents(admin_client):
     assert b"Declaration of co-ownership" in admin_client.get("/documents/").data
 
 
-def test_building_insurance_needs_dates_and_shows_everywhere(admin_client, client):
+def test_building_insurance_needs_dates_and_shows_to_owners_not_tenants(admin_client, client):
     resp = upload_doc(admin_client, title="Building policy", category="insurance")
     assert resp.status_code == 400  # dates missing
     start, end = date.today() - timedelta(days=10), date.today() + timedelta(days=355)
@@ -51,10 +51,16 @@ def test_building_insurance_needs_dates_and_shows_everywhere(admin_client, clien
                policy_number="B-77", valid_from=start.isoformat(), valid_until=end.isoformat())
     assert b"Promutuel" in admin_client.get("/").data
     admin_client.post("/logout")
-    login(client, "bob@test.com")  # a tenant
+    login(client, "alice@test.com")  # an owner
     page = client.get("/").data
     assert b"Building insurance" in page and b"Promutuel" in page
     assert b"Promutuel" in client.get("/documents/").data
+    client.post("/logout")
+    login(client, "bob@test.com")  # a tenant: only their own insurance
+    policy = db.session.scalar(db.select(Document).where(Document.category == "insurance"))
+    for page in (client.get("/").data, client.get("/documents/").data):
+        assert b"Building insurance" not in page and b"Promutuel" not in page
+    assert client.get(f"/documents/{policy.id}/file").status_code == 403
 
 
 def test_document_visibility(admin_client, client):

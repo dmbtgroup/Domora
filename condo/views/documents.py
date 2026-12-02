@@ -21,6 +21,8 @@ def visible_documents(user, category=None):
     if not user.can("documents"):
         allowed = ["everyone"] + (["owners"] if user.role == "owner" else [])
         stmt = stmt.where(Document.visibility.in_(allowed))
+        if user.role == "tenant":  # tenants have their own policy, not the building's
+            stmt = stmt.where(Document.category != "insurance")
     return db.session.scalars(stmt).all()
 
 
