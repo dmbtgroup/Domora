@@ -4,7 +4,7 @@ from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user
 
 from ..extensions import db
-from ..models import ACTIVE_STATUSES, Announcement, Booking, MaintenanceRequest, Owner, Unit
+from ..models import ACTIVE_STATUSES, Booking, MaintenanceRequest, Owner, Unit
 from ..models import Reimbursement
 from ..i18n import gettext as _
 from .directory import board_members
@@ -27,9 +27,8 @@ def index():
     if not current_user.is_authenticated:  # the condo's sign-in; Belcentra's public page is belcentra.com
         return redirect(url_for("auth.login"))
     now = datetime.now()
-    announcements = db.session.scalars(
-        db.select(Announcement).order_by(Announcement.pinned.desc(), Announcement.created_at.desc()).limit(5)
-    ).all()
+    from .announcements import visible_notices
+    announcements = visible_notices(limit=5)
 
     if current_user.is_admin:
         units = db.session.scalars(db.select(Unit).order_by(Unit.number)).all()

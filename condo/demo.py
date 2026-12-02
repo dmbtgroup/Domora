@@ -201,6 +201,11 @@ def _fill(c, units, board, today, fiscal_start):
                      body="Merci de libérer le stationnement les jours de déneigement annoncés."),
         Announcement(title="Nouveau portail des copropriétaires", author=board,
                      body="Vos relevés, les avis et les votes sont maintenant en ligne. Bienvenue !"),
+        Announcement(title="Rappel : vote sur la toiture", author=board, audience={"groups": ["owners"]},
+                     body="Les copropriétaires peuvent voter jusqu'à vendredi sur les soumissions pour la toiture."),
+        Announcement(title="Coupure d'eau au 2e étage", author=board,
+                     audience={"units": [units[n].id for n in ("201", "202", "203") if n in units]},
+                     body="L'eau sera coupée mardi de 9 h à 11 h pour remplacer une valve."),
     ])
     db.session.add_all([
         Amenity(name="Salle commune", description="20 places, cuisinette.", open_hour=9, close_hour=23, max_hours=5),
