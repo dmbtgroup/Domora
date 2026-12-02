@@ -745,7 +745,11 @@ class Document(db.Model):
     file = db.relationship("StoredFile", cascade="all, delete-orphan", single_parent=True)
 
     def visible_to(self, user):
-        if user.can("documents") or self.visibility == "everyone":
+        if user.can("documents"):
+            return True
+        if self.category == "insurance" and user.role == "tenant":  # tenants have their own policy, not the building's
+            return False
+        if self.visibility == "everyone":
             return True
         return self.visibility == "owners" and user.role == "owner"
 
