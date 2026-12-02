@@ -1,3 +1,4 @@
+import io
 import hashlib
 import hmac
 import json
@@ -459,18 +460,56 @@ def test_no_welcome_email_while_email_is_off_so_the_board_password_still_works(a
     assert "b@x.example" in r.get_json()["need_passwords"]  # the board's temporary password is used, as today
 
 
+import contextlib
+
+
+@contextlib.contextmanager
+def fake_resend(app, status=200):
+    """Resend answers with `status`; yields the messages it received."""
+    import urllib.error
+    import accounts.mail as mail
+    app.config["MAIL_ENABLED"], app.config["RESEND_API_KEY"] = True, "re_test"
+    sent, orig = [], mail.urllib.request.urlopen
+
+    class Ok:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake(req, timeout=10):
+        assert req.get_header("User-agent")  # Resend refuses requests without one
+        sent.append(json.loads(req.data))
+        if status >= 400:
+            raise urllib.error.HTTPError(req.full_url, status, "Forbidden", {}, io.BytesIO(b'{"message":"refused"}'))
+        r = Ok(); r.status = status
+        return r
+    mail.urllib.request.urlopen = fake
+    try:
+        yield sent
+    finally:
+        mail.urllib.request.urlopen = orig
+
+
 def test_forgot_password_same_answer_for_everyone_and_at_most_one_email_every_5_minutes(app):
-    app.config["MAIL_ENABLED"] = True  # no API key here: messages are kept in app.extensions["sent_mail"]
     add("p@x.example")
     c = app.test_client()
     c.get("/password/forgot")
-    answers = [post(c, "/password/forgot", email=e) for e in ("nobody@x.example", "p@x.example", "p@x.example")]
+    with fake_resend(app) as mails:
+        answers = [post(c, "/password/forgot", email=e) for e in ("nobody@x.example", "p@x.example", "p@x.example")]
     assert all(r.headers["Location"].endswith("/sign-in") for r in answers)  # never says whether the email exists
-    mails = app.extensions.get("sent_mail", [])
-    assert [m["to"] for m in mails] == ["p@x.example"]  # nothing for the unknown address, one for the repeats
+    assert [m["to"] for m in mails] == [["p@x.example"]]  # nothing for the unknown address, one for the repeats
     m = mails[0]
     assert m["text"].startswith("Bonjour") and "Hello" in m["text"] and "/password/reset/" in m["html"]
     assert m["text"].index("Bonjour") < m["text"].index("Hello")
+
+
+def test_a_refused_email_does_not_block_trying_again(app):
+    add("p@x.example", memberships=[("condo5077", "Owner", False)])
+    c = app.test_client()
+    with fake_resend(app, 403) as mails:
+        assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).status_code == 502
+    with fake_resend(app) as mails:
+        assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).get_json() == {"ok": True}
+    assert len(mails) == 1
 
 
 def test_a_condo_board_can_have_belcentra_email_a_password_link(app):
@@ -482,7 +521,7 @@ def test_a_condo_board_can_have_belcentra_email_a_password_link(app):
     app.config["MAIL_ENABLED"] = True
     assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "other@x.example"}).status_code == 404  # not theirs
     assert _api(c, "/api/reset-link", "condo5077", "wrong", {"email": "p@x.example"}).status_code == 403
-    r = _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"})
-    assert r.status_code == 502 or r.get_json() == {"ok": True}  # no Resend key in tests: kept, counted as not sent
-    assert [m["to"] for m in app.extensions["sent_mail"]] == ["p@x.example"]
-    assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).get_json()["reason"] == "recent"
+    with fake_resend(app) as mails:
+        assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).get_json() == {"ok": True}
+        assert _api(c, "/api/reset-link", "condo5077", "k-5077", {"email": "p@x.example"}).get_json()["reason"] == "recent"
+    assert [m["to"] for m in mails] == [["p@x.example"]]

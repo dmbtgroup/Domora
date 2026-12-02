@@ -585,8 +585,9 @@ def send_reset_email(acc, by=None):
     token = _reset_serializer().dumps({"id": acc.id, "h": (acc.password_hash or "")[-12:]})
     from .welcome import send_reset
     sent = send_reset(acc, current_app.config["PUBLIC_URL"].rstrip("/") + url_for("views.reset", token=token))
-    record("reset-requested", acc, f"by {by}" if by else None)
-    db.session.commit()
+    if sent:  # a failed attempt must not block a retry
+        record("reset-requested", acc, f"by {by}" if by else None)
+        db.session.commit()
     return "sent" if sent else "failed"
 
 
