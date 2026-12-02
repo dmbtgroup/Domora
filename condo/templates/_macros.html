@@ -71,3 +71,22 @@
 </div>
 {% endif %}
 {% endmacro %}
+
+{% macro access_box(login) %}
+<div class="access-box{{ ' off' if not login.active }}">
+  {% if login.active %}
+  <div><h3>{% trans %}Remove access{% endtrans %}</h3>
+    <p class="muted">{% trans %}They are signed out and can no longer open the portal. Their history (payments, requests, votes) stays.{% endtrans %}</p></div>
+  <form method="post" action="{{ url_for('residents.access', user_id=login.id, back=here()) }}"
+        onsubmit="return confirm({{ _('Remove the access of %(name)s to the portal?', name=login.name)|tojson|forceescape }})">
+    {{ csrf() }}<input type="hidden" name="action" value="remove"><button class="btn danger">{% trans %}Remove access{% endtrans %}</button>
+  </form>
+  {% else %}
+  <div><h3><span class="tag tag-off">{% trans %}Access removed{% endtrans %}</span></h3>
+    <p class="muted">{% trans %}They can’t open the portal.{% endtrans %}</p></div>
+  <form method="post" action="{{ url_for('residents.access', user_id=login.id, back=here()) }}">
+    {{ csrf() }}<input type="hidden" name="action" value="restore"><button class="btn">{% trans %}Give access back{% endtrans %}</button>
+  </form>
+  {% endif %}
+</div>
+{% endmacro %}

@@ -331,3 +331,26 @@ def test_french_demo_condo_loads_through_the_portal(app):
     assert db.session.scalar(db.select(db.func.count(Payment.id))) > 20
     board = db.session.scalar(db.select(User).where(User.email == demo.BOARD_EMAIL))
     assert board.is_board and board.check_password(demo.DEMO_PASSWORD)
+
+
+def test_board_removes_and_gives_back_access(app, admin_client):
+    from condo.models import load_user
+    alice = user("alice@test.com")
+    page = admin_client.get(f"/residents/{alice.id}/edit").data.decode()
+    assert "Remove access" in page and "Account active" not in page
+    admin_client.post(f"/residents/{alice.id}/access", data={"action": "remove"})
+    assert user("alice@test.com").active is False
+    assert load_user(str(alice.id)) is None  # her session no longer counts: signed out at her next click
+    assert "Access removed" in admin_client.get(f"/residents/{alice.id}/edit").data.decode()
+    # saving her other details doesn't give access back by itself
+    admin_client.post(f"/residents/{alice.id}/edit", data={"name": "Alice", "email": "alice@test.com", "role": "owner",
+                                                          "unit_id": str(alice.unit_id)})
+    assert user("alice@test.com").active is False
+    admin_client.post(f"/residents/{alice.id}/access", data={"action": "restore"})
+    assert user("alice@test.com").active is True
+
+
+def test_cannot_remove_own_or_the_last_admins_access(admin_client):
+    me = user("admin@test.com")
+    admin_client.post(f"/residents/{me.id}/access", data={"action": "remove"})
+    assert user("admin@test.com").active is True

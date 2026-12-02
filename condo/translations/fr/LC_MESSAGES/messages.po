@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-29 04:39+0000\n"
+"POT-Creation-Date: 2026-12-02 01:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -111,6 +111,10 @@ msgid "%(name)s can't be %(position)s: only co-owners sit on the board."
 msgstr "%(name)s ne peut pas être %(position)s : seuls les copropriétaires siègent au conseil."
 
 #, python-format
+msgid "%(name)s has access to the portal again."
+msgstr "%(name)s a de nouveau accès au portail."
+
+#, python-format
 msgid "%(name)s is already %(key)s."
 msgstr "%(name)s est déjà %(key)s."
 
@@ -137,6 +141,14 @@ msgstr "%(name)s est maintenant %(key)s."
 #, python-format
 msgid "%(name)s is open %(open_hour)s:00–%(close_hour)s:00."
 msgstr "%(name)s est ouvert(e) de %(open_hour)s h à %(close_hour)s h."
+
+#, python-format
+msgid "%(name)s is the only administrator: give someone else the administrator role first."
+msgstr "%(name)s est le seul administrateur : donnez d’abord le rôle d’administrateur à quelqu’un d’autre."
+
+#, python-format
+msgid "%(name)s no longer has access to the portal."
+msgstr "%(name)s n’a plus accès au portail."
 
 #, python-format
 msgid "%(name)s on %(created_at)s"
@@ -335,8 +347,8 @@ msgstr "Acceptée"
 msgid "Access"
 msgstr "Accès"
 
-msgid "Account active"
-msgstr "Compte actif"
+msgid "Access removed"
+msgstr "Accès retiré"
 
 msgid "Account and more"
 msgstr "Compte et plus"
@@ -1727,6 +1739,9 @@ msgstr "En générer un"
 
 msgid "Generate password"
 msgstr "Générer un mot de passe"
+
+msgid "Give access back"
+msgstr "Redonner l’accès"
 
 msgid "Give at least two choices."
 msgstr "Donnez au moins deux choix."
@@ -3132,6 +3147,9 @@ msgstr "Retirer %(name)s du poste de %(position)s?"
 msgid "Remove %(name)s from unit %(number)s? Their insurance records are removed too."
 msgstr "Retirer %(name)s de l’unité %(number)s? Ses dossiers d’assurance seront aussi supprimés."
 
+msgid "Remove access"
+msgstr "Retirer l’accès"
+
 msgid "Remove from the position"
 msgstr "Retirer du poste"
 
@@ -3140,6 +3158,10 @@ msgstr "Retirer la personne"
 
 msgid "Remove tenant"
 msgstr "Retirer le locataire"
+
+#, python-format
+msgid "Remove the access of %(name)s to the portal?"
+msgstr "Retirer l’accès de %(name)s au portail?"
 
 #, python-format
 msgid "Remove these %(n)s old entries and load the sheet’s own figures instead?"
@@ -3702,6 +3724,12 @@ msgstr "Ces tarifs prennent fin le %(end)s."
 msgid "These were entered in the app before the sheet was linked (for example by the Excel import). The sheet has its own figures for the same unit and month, so its lines were skipped and"
 msgstr "Ces entrées ont été saisies dans l’application avant que la feuille soit liée (par exemple par l’importation Excel). La feuille a ses propres chiffres pour la même unité et le même mois : ses lignes ont donc été ignorées et"
 
+msgid "They are signed out and can no longer open the portal. Their history (payments, requests, votes) stays."
+msgstr "Cette personne est déconnectée et ne peut plus ouvrir le portail. Son historique (paiements, demandes, votes) est conservé."
+
+msgid "They can’t open the portal."
+msgstr "Cette personne ne peut pas ouvrir le portail."
+
 msgid "They sign in with"
 msgstr "La personne se connecte avec"
 
@@ -4064,8 +4092,8 @@ msgstr "Oui"
 msgid "You can change your vote until the deadline. Only the board sees how you voted."
 msgstr "Vous pouvez modifier votre vote jusqu’à l’échéance. Seul le conseil voit comment vous avez voté."
 
-msgid "You cannot deactivate your own account."
-msgstr "Vous ne pouvez pas désactiver votre propre compte."
+msgid "You cannot remove your own access."
+msgstr "Vous ne pouvez pas retirer votre propre accès."
 
 msgid "You did not vote."
 msgstr "Vous n’avez pas voté."

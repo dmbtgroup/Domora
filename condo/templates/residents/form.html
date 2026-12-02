@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_macros.html" import csrf %}
+{% from "_macros.html" import csrf, access_box with context %}
 {% block title %}{{ (_('New staff account') if mode == 'staff' else _('New login')) if creating else (_('Edit %(name)s', name=user.name)) }}{% endblock %}
 {% block content %}
 <h1>{{ (_('New staff account') if mode == 'staff' else _('New login')) if creating else (_('Edit %(name)s', name=user.name)) }}</h1>
@@ -40,7 +40,6 @@
     <span class="field-hint">{% trans %}At least 8 characters. Share it with the person privately.{% endtrans %}</span></label>
   <label class="check"><input type="checkbox" name="must_change" {{ 'checked' if form.get('must_change') }}> {% trans %}Ask them to change it at their first sign-in{% endtrans %}</label>
   {% endif %}
-  {% if not creating %}<label class="check"><input type="checkbox" name="active" {{ 'checked' if form.get('active') }}> {% trans %}Account active{% endtrans %}</label>{% endif %}
   <div class="form-actions"><button class="btn primary">{% trans %}Save{% endtrans %}</button>
   <a href="{{ safe_back() or url_for('directory.accounts') }}">{% trans %}Cancel{% endtrans %}</a></div>
 </form>
@@ -66,6 +65,7 @@
       </form>
     </div>
   </div>
+  {% if not demo %}{{ access_box(user) }}{% endif %}
   {% endif %}
 </section>
 {% endif %}
