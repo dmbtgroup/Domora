@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon, icon_link, icon_post %}
-{% from "_macros.html" import csrf %}
+{% from "_macros.html" import csrf, access_box with context %}
 {% block title %}{{ _('Edit %(name)s', name=owner.name) if owner else (_('Add a tenant') if form.get('role') == 'tenant' else _('Add an owner')) }}{% if unit %} {% trans number=unit.number %}· Unit {{ number }}{% endtrans %}{% endif %}{% endblock %}
 {% block content %}
 <h1>{{ _('Edit %(name)s', name=owner.name) if owner else (_('Add a tenant') if form.get('role') == 'tenant' else _('Add an owner')) }}{% if unit %} <span class="muted">{% trans number=unit.number %}· Unit {{ number }}{% endtrans %}</span>{% endif %}</h1>
@@ -60,6 +60,7 @@
       </div>
     </div>
     {% endif %}
+    {% if login.id != current_user.id and not demo %}{{ access_box(login) }}{% endif %}
   {% elif owner.email and owner.role != 'contact' %}
     <p class="muted">{% trans %}No sign-in account yet. Create one so they can use the portal; you choose their first password.{% endtrans %}</p>
     <a class="btn" href="{{ url_for('residents.new', back=here(), name=owner.name, email=owner.email, phone=owner.phone or '', unit_id=owner.unit_id, role='tenant' if owner.role == 'tenant' else 'owner') }}">{{ icon('user-plus') }} {% trans %}Create login{% endtrans %}</a>

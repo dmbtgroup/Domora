@@ -731,3 +731,12 @@ td.row-del, th.row-del { width: 1%; padding-left: 0; text-align: right; }
 .admin-bar a { color: #fff; font-weight: 700; white-space: nowrap; padding: 4px 12px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; }
 .admin-bar a:hover { text-decoration: none; background: rgba(255,255,255,.1); }
 .condo-menu li.sep { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+
+/* Remove access / give access back (Directory, person's page) */
+.access-box { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+  border: 1px solid var(--border); border-inline-start: 4px solid var(--danger); border-radius: 8px; padding: .9rem 1rem; margin-top: .4rem; }
+.access-box.off { border-inline-start-color: var(--muted); background: var(--bg); }
+.access-box h3 { margin: 0 0 .2rem; font-size: 1rem; }
+.access-box p { margin: 0; }
+.access-box form { margin: 0; }
+.tag.tag-off { color: var(--danger); border-color: currentColor; }

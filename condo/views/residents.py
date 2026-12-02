@@ -49,8 +49,6 @@ def _apply_form(user, form, creating):
     if not creating and user.id == current_user.id:
         if user.role == "admin" and role != "admin" and not user.is_board:
             errors.append(_("Assign yourself your board position in Directory > Board first, or you'd lose access."))
-        if not form.get("active"):
-            errors.append(_("You cannot deactivate your own account."))
     if errors:
         return errors
 
@@ -64,7 +62,8 @@ def _apply_form(user, form, creating):
         user.permission_keys = form.getlist("perms") if hasattr(form, "getlist") else form.get("perms", [])
     else:
         user.job_title, user.permissions = None, None
-    user.active = bool(form.get("active")) if not creating else True
+    if creating:
+        user.active = True  # removing access is its own button ("Remove access")
     if password:
         user.set_password(password)
         user.must_change_password = bool(form.get("must_change")) and user.id != current_user.id
@@ -114,6 +113,31 @@ def set_password(user_id):
         return render_template("residents/password_done.html", user=user,
                                password=password if generated else None)
     return render_template("residents/password.html", user=user, form={"must_change": True})
+
+
+@bp.route("/<int:user_id>/access", methods=["POST"])
+@board_required
+def access(user_id):
+    """Remove someone's access to the portal, or give it back. Their history stays."""
+    user = db.session.get(User, user_id) or abort(404)
+    back = safe_back() or url_for("residents.edit", user_id=user.id)
+    if _demo_locked():
+        return redirect(back)
+    remove = request.form.get("action") == "remove"
+    if user.id == current_user.id and remove:
+        flash(_("You cannot remove your own access."), "error")
+        return redirect(back)
+    if remove and user.role == "admin" and not db.session.scalar(
+            db.select(User.id).where(User.role == "admin", User.active.is_(True), User.id != user.id).limit(1)):
+        flash(_("%(name)s is the only administrator: give someone else the administrator role first.", name=user.name), "error")
+        return redirect(back)
+    user.active = not remove
+    db.session.commit()
+    if remove:
+        flash(_("%(name)s no longer has access to the portal.", name=user.name), "success")
+    else:
+        flash(_("%(name)s has access to the portal again.", name=user.name), "success")
+    return redirect(back)
 
 
 @bp.route("/<int:user_id>/reset-password", methods=["POST"])

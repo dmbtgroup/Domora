@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-01 16:33+0000\n"
+"POT-Creation-Date: 2026-12-02 01:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -118,6 +118,10 @@ msgid "%(name)s can't be %(position)s: only co-owners sit on the board."
 msgstr ""
 
 #, python-format
+msgid "%(name)s has access to the portal again."
+msgstr ""
+
+#, python-format
 msgid "%(name)s is already %(key)s."
 msgstr ""
 
@@ -143,6 +147,16 @@ msgstr ""
 
 #, python-format
 msgid "%(name)s is open %(open_hour)s:00–%(close_hour)s:00."
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s is the only administrator: give someone else the administrator "
+"role first."
+msgstr ""
+
+#, python-format
+msgid "%(name)s no longer has access to the portal."
 msgstr ""
 
 #, python-format
@@ -355,7 +369,7 @@ msgstr ""
 msgid "Access"
 msgstr ""
 
-msgid "Account active"
+msgid "Access removed"
 msgstr ""
 
 msgid "Account and more"
@@ -1800,6 +1814,9 @@ msgid "Generate one"
 msgstr ""
 
 msgid "Generate password"
+msgstr ""
+
+msgid "Give access back"
 msgstr ""
 
 msgid "Give at least two choices."
@@ -3249,6 +3266,9 @@ msgid ""
 " too."
 msgstr ""
 
+msgid "Remove access"
+msgstr ""
+
 msgid "Remove from the position"
 msgstr ""
 
@@ -3256,6 +3276,10 @@ msgid "Remove person"
 msgstr ""
 
 msgid "Remove tenant"
+msgstr ""
+
+#, python-format
+msgid "Remove the access of %(name)s to the portal?"
 msgstr ""
 
 #, python-format
@@ -3848,6 +3872,14 @@ msgid ""
 "month, so its lines were skipped and"
 msgstr ""
 
+msgid ""
+"They are signed out and can no longer open the portal. Their history "
+"(payments, requests, votes) stays."
+msgstr ""
+
+msgid "They can’t open the portal."
+msgstr ""
+
 msgid "They sign in with"
 msgstr ""
 
@@ -4236,7 +4268,7 @@ msgid ""
 "voted."
 msgstr ""
 
-msgid "You cannot deactivate your own account."
+msgid "You cannot remove your own access."
 msgstr ""
 
 msgid "You did not vote."
