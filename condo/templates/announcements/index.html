@@ -8,7 +8,8 @@
 {% for a in items %}
 <article class="card notice{{ ' pinned' if a.pinned }}">
   <h2>{% if a.pinned %}<span class="badge pin">{% trans %}Pinned{% endtrans %}</span> {% endif %}{{ a.title }}</h2>
-  <p class="muted">{{ a.created_at|fdate('long') }}{% if a.author %} · {{ a.author.name }}{% endif %}</p>
+  <p class="muted">{{ a.created_at|fdate('long') }}{% if a.author %} · {{ a.author.name }}{% endif %}
+    {% if not a.for_everyone and current_user.can('notices') %} <span class="tag audience-tag">{{ _('To: %(who)s', who=notice_audience(a)) }}</span>{% endif %}</p>
   <div class="prose">{{ a.body }}</div>
   {% if current_user.can('notices') %}<div class="actions">
     {{ icon_link('pencil', url_for('announcements.edit', item_id=a.id), _('Edit')) }}

@@ -57,6 +57,7 @@ ADDED_COLUMNS = [
     ("maintenance_request", "quote_decided_by", "VARCHAR(200)"),
     ("maintenance_request", "quote_decided_at", "TIMESTAMP"),
     ("maintenance_request", "quote_decision_note", "TEXT"),
+    ("announcement", "audience", "JSON"),
 ]
 
 # Data fixes that run after the columns exist. Each must be safe to repeat.

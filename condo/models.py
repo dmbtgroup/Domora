@@ -378,8 +378,29 @@ class Announcement(db.Model):
     pinned = db.Column(db.Boolean, nullable=False, default=False)
     author_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=utcnow)
+    # Who it is for: None = everyone; else {"groups": [...], "units": [unit ids], "people": [user ids]}.
+    audience = db.Column(db.JSON)
 
     author = db.relationship("User")
+
+    @property
+    def for_everyone(self):
+        return not self.audience
+
+    def reaches(self, user):
+        """Is this person one of the people the notice was sent to?"""
+        if self.for_everyone:
+            return True
+        a = self.audience
+        groups = set(a.get("groups") or ())
+        return bool(("owners" in groups and user.role == "owner") or ("tenants" in groups and user.role == "tenant")
+                    or ("board" in groups and user.is_admin) or ("staff" in groups and user.is_staff)
+                    or (user.unit_id is not None and user.unit_id in (a.get("units") or ()))
+                    or user.id in (a.get("people") or ()))
+
+    def visible_to(self, user):
+        """The board (and staff who post notices) see every notice; others only the ones sent to them."""
+        return self.for_everyone or user.can("notices") or user.id == self.author_id or self.reaches(user)
 
 
 class Amenity(db.Model):

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 01:17+0000\n"
+"POT-Creation-Date: 2026-12-02 12:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1124,6 +1124,12 @@ msgstr ""
 msgid "Choose who can see it."
 msgstr ""
 
+msgid "Choose who receives it"
+msgstr ""
+
+msgid "Choose who receives this notice."
+msgstr ""
+
 msgid "Choose who votes."
 msgstr ""
 
@@ -1701,6 +1707,9 @@ msgstr ""
 msgid "Every year"
 msgstr ""
 
+msgid "Everyone"
+msgstr ""
+
 msgid "Everyone signed in"
 msgstr ""
 
@@ -1881,6 +1890,9 @@ msgstr ""
 msgid ""
 "Google sent a sign-in page instead of the sheet. Set General access to "
 "\"Anyone with the link\" (Viewer)."
+msgstr ""
+
+msgid "Groups"
 msgstr ""
 
 msgid "Gutter cleaning"
@@ -2924,6 +2936,9 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+msgid "People"
+msgstr ""
+
 msgid ""
 "People you hire, such as a cleaner, a contractor or an outside "
 "accountant, who aren't owners or tenants. Give each one only the access "
@@ -3475,6 +3490,12 @@ msgstr ""
 msgid "Search name, email, phone, address or unit"
 msgstr ""
 
+msgid "Search people"
+msgstr ""
+
+msgid "Search units"
+msgstr ""
+
 msgid "Search…"
 msgstr ""
 
@@ -3526,6 +3547,9 @@ msgid "Send an email to %(email)s to choose a new password?"
 msgstr ""
 
 msgid "Send quote to the board"
+msgstr ""
+
+msgid "Send to"
 msgstr ""
 
 msgid "Send to the president"
@@ -3974,6 +3998,10 @@ msgid "To"
 msgstr ""
 
 msgid "To change this entry, edit it in the sheet; the next sync updates the app."
+msgstr ""
+
+#, python-format
+msgid "To: %(who)s"
 msgstr ""
 
 msgid "Total"

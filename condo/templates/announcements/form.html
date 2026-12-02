@@ -3,12 +3,57 @@
 {% block title %}{{ _('Edit notice') if item.id else _('New notice') }}{% endblock %}
 {% block content %}
 <h1>{{ _('Edit notice') if item.id else _('Post a notice') }}</h1>
-<form method="post" class="card narrow">
+<form method="post" class="card narrow notice-form">
   {{ csrf() }}
   <label>{% trans %}Title{% endtrans %} <input name="title" required value="{{ form.get('title', '') }}"></label>
   <label>{% trans %}Message{% endtrans %} <textarea name="body" rows="8" required>{{ form.get('body', '') }}</textarea></label>
+  <fieldset class="audience"><legend>{% trans %}Send to{% endtrans %}</legend>
+    {% set choose = form.get('send_to') == 'choose' %}
+    <div class="checks">
+      <label class="check"><input type="radio" name="send_to" value="everyone" {{ 'checked' if not choose }}> {% trans %}Everyone{% endtrans %}</label>
+      <label class="check"><input type="radio" name="send_to" value="choose" {{ 'checked' if choose }}> {% trans %}Choose who receives it{% endtrans %}</label>
+    </div>
+    <div class="audience-pick" id="audience-pick"{% if not choose %} hidden{% endif %}>
+      <span class="field-label">{% trans %}Groups{% endtrans %}</span>
+      <div class="checks">{% for key, label in groups.items() %}
+        <label class="check"><input type="checkbox" name="groups" value="{{ key }}" {{ 'checked' if key in form.get('groups', []) }}> {{ label }}</label>{% endfor %}
+      </div>
+      <div class="row">
+        <div class="pick-box">
+          <span class="field-label">{% trans %}Units{% endtrans %}</span>
+          <input type="search" class="pick-filter" placeholder="{{ _('Search') }}" aria-label="{{ _('Search units') }}">
+          <div class="pick-list">{% for u in units %}
+            <label class="check"><input type="checkbox" name="units" value="{{ u.id }}" {{ 'checked' if u.id|string in form.get('units', []) }}> {{ u.number }}{% if u.owner_display %} <span class="muted">· {{ u.owner_display }}</span>{% endif %}</label>{% endfor %}
+          </div>
+        </div>
+        <div class="pick-box">
+          <span class="field-label">{% trans %}People{% endtrans %}</span>
+          <input type="search" class="pick-filter" placeholder="{{ _('Search') }}" aria-label="{{ _('Search people') }}">
+          <div class="pick-list">{% for p in people %}
+            <label class="check"><input type="checkbox" name="people" value="{{ p.id }}" {{ 'checked' if p.id|string in form.get('people', []) }}> {{ p.name }} <span class="muted">· {{ p.role_label }}{% if p.unit %} · {{ p.unit.number }}{% endif %}</span></label>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </fieldset>
   <label class="check"><input type="checkbox" name="pinned" {{ 'checked' if form.get('pinned') }}> {% trans %}Pin to top{% endtrans %}</label>
   <button class="btn primary">{{ _('Save') if item.id else _('Post') }}</button>
   <a href="{{ url_for('announcements.index') }}">{% trans %}Cancel{% endtrans %}</a>
 </form>
+<script>
+  (function () {
+    var pick = document.getElementById('audience-pick');
+    document.querySelectorAll('input[name=send_to]').forEach(function (r) {
+      r.addEventListener('change', function () { pick.hidden = r.value !== 'choose' || !r.checked; });
+    });
+    document.querySelectorAll('.pick-filter').forEach(function (f) {
+      f.addEventListener('input', function () {
+        var q = f.value.trim().toLowerCase();
+        f.parentNode.querySelectorAll('.pick-list label').forEach(function (l) {
+          l.hidden = q && l.textContent.toLowerCase().indexOf(q) < 0;
+        });
+      });
+    });
+  })();
+</script>
 {% endblock %}
