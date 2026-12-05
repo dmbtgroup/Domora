@@ -130,3 +130,18 @@ def test_cannot_copy_address_from_another_unit(admin_client):
     assert db.session.get(Owner, sneaky.id).mailing_address is None
     # The Directory's add form shows no list until the unit is known.
     assert b"copy_address_from" not in admin_client.get("/directory/owners/new").data
+
+
+def test_balance_card_shows_the_primary_owner_even_without_a_sign_in(admin_client):
+    from condo.models import Charge, Owner, Unit
+    from datetime import date
+    u = db.session.scalar(db.select(Unit).where(Unit.number == "201"))  # no sign-in for this unit
+    db.session.add_all([Owner(unit=u, name="Zoé Secondary", role="co-owner"),
+                        Owner(unit=u, name="Ana Primary", role="owner", is_primary=True),
+                        Owner(unit=u, name="Tim Tenant", role="tenant"),
+                        Charge(unit=u, amount_cents=12345, due_date=date.today(), description="Fee")])
+    db.session.commit()
+    page = admin_client.get("/").get_data(as_text=True)
+    card = page.split("Units with a balance due")[1].split("</section>")[0]
+    row = card.split(">201<")[1].split("</tr>")[0]
+    assert "Ana Primary" in row and "Zoé" not in row and "Tim" not in row

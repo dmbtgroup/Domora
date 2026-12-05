@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 13:52+0000\n"
+"POT-Creation-Date: 2026-12-05 16:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -2956,6 +2956,9 @@ msgstr "Principal"
 msgid "Primary contact for this unit"
 msgstr "Contact principal de cette unité"
 
+msgid "Primary owner"
+msgstr "Copropriétaire principal"
+
 msgid "Priority"
 msgstr "Priorité"
 
@@ -3272,9 +3275,6 @@ msgstr "Réinitialiser le mot de passe de %(name)s? Son mot de passe actuel cess
 
 msgid "Resident &amp; management portal"
 msgstr "Portail des résidents et de la gestion"
-
-msgid "Residents"
-msgstr "Résidents"
 
 msgid "Resolved"
 msgstr "Résolue"

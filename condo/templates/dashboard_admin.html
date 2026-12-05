@@ -30,10 +30,10 @@
   <section class="card">
     <h2>{% trans %}Units with a balance due{% endtrans %}</h2>
     {% if delinquent %}
-    <table><thead><tr><th>{% trans %}Unit{% endtrans %}</th><th>{% trans %}Residents{% endtrans %}</th><th class="num">{% trans %}Balance{% endtrans %}</th></tr></thead><tbody>
+    <table><thead><tr><th>{% trans %}Unit{% endtrans %}</th><th>{% trans %}Primary owner{% endtrans %}</th><th class="num">{% trans %}Balance{% endtrans %}</th></tr></thead><tbody>
     {% for u, b in delinquent %}
       <tr><td><a href="{{ url_for('billing.ledger', unit_id=u.id) }}">{{ u.number }}</a></td>
-          <td>{{ u.residents|map(attribute='name')|join(', ') or '—' }}</td>
+          <td>{{ u.primary_owner_name or '—' }}</td>
           <td class="num">{{ balance(b) }}</td></tr>
     {% endfor %}</tbody></table>
     {% else %}<p class="muted">{% trans %}All units are paid up.{% endtrans %}</p>{% endif %}

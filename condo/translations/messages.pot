@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-02 13:52+0000\n"
+"POT-Creation-Date: 2026-12-05 16:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3069,6 +3069,9 @@ msgstr ""
 msgid "Primary contact for this unit"
 msgstr ""
 
+msgid "Primary owner"
+msgstr ""
+
 msgid "Priority"
 msgstr ""
 
@@ -3390,9 +3393,6 @@ msgid "Reset the password of %(name)s? Their current password will stop working.
 msgstr ""
 
 msgid "Resident &amp; management portal"
-msgstr ""
-
-msgid "Residents"
 msgstr ""
 
 msgid "Resolved"

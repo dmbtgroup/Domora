@@ -191,6 +191,12 @@ class Unit(db.Model):
         return insurance_state(p.valid_until if p else None)
 
     @property
+    def primary_owner_name(self):
+        """The Directory's primary owner (owners are listed primary first), else the plain owner name."""
+        contact = next((o for o in self.owners if o.role != "tenant"), None)
+        return contact.name if contact else (self.owner_name or "")
+
+    @property
     def owner_display(self):
         """Names of the unit's owner contacts, or the plain owner name when none are recorded."""
         names = [o.name for o in self.owners if o.role in ("owner", "co-owner")]
