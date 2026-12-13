@@ -110,7 +110,7 @@ Texts are marked with `_()` / `{% trans %}`; the French is in `condo/translation
 After adding or changing texts:
 
 ```bash
-pybabel extract -F babel.cfg -k _l -k lazy_gettext --no-location --sort-output -o condo/translations/messages.pot condo
+pybabel extract -F babel.cfg -k _l -k lazy_gettext -k lazy_ngettext:1,2 --no-location --sort-output -o condo/translations/messages.pot condo
 pybabel update -i condo/translations/messages.pot -d condo/translations --no-fuzzy-matching
 # translate the new entries in messages.po, then:
 pybabel compile -d condo/translations

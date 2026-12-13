@@ -221,14 +221,15 @@ class Unit(db.Model):
 
     def ledger(self):
         """Chronological ledger rows with a running balance."""
-        entries = [(c.due_date, 0, c.id, c.description, c.amount_cents, 0, c.origin) for c in self.charges]
-        entries += [(p.paid_on, 1, p.id, p.label, 0, p.amount_cents, p.origin) for p in self.payments]
+        entries = [(c.due_date, 0, c.id, c.description, c.amount_cents, 0, c.origin, c.confirmed_by) for c in self.charges]
+        entries += [(p.paid_on, 1, p.id, p.label, 0, p.amount_cents, p.origin, p.confirmed_by) for p in self.payments]
         entries.sort(key=lambda e: (e[0], e[1], e[2]))
         running, rows = 0, []
-        for when, kind, entry_id, desc, charge, payment, origin in entries:
+        for when, kind, entry_id, desc, charge, payment, origin, confirmed_by in entries:
             running += charge - payment
             rows.append({"date": when, "type": "payment" if kind else "charge", "id": entry_id, "origin": origin,
-                         "description": desc, "charge": charge, "payment": payment, "balance": running})
+                         "description": desc, "charge": charge, "payment": payment, "balance": running,
+                         "confirmed_by": confirmed_by})
         return rows
 
 
@@ -248,6 +249,8 @@ class Charge(db.Model):
     due_date = db.Column(db.Date, nullable=False)
     origin = db.Column(db.String(20))  # 'sheet' = synced from the Google Sheet; None = entered in the app
     sheet_key = db.Column(db.String(255), index=True)  # which sheet row it came from (see sheet_sync.entry_keys)
+    confirmed_by = db.Column(db.String(300))  # "Name (email)" of the board member who confirmed it (see pending.py)
+    confirmed_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=utcnow)
 
     unit = db.relationship("Unit", back_populates="charges")
@@ -274,6 +277,8 @@ class Payment(db.Model):
     special_id = db.Column(db.Integer, db.ForeignKey("special_contribution.id"))  # paying a special contribution
     recorded_by_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     source_data = db.Column(db.JSON)  # the full Google Sheet row it came from (tab, row number and every column)
+    confirmed_by = db.Column(db.String(300))  # "Name (email)" of the board member who confirmed it (see pending.py)
+    confirmed_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=utcnow)
 
     unit = db.relationship("Unit", back_populates="payments")
@@ -572,6 +577,8 @@ class Expense(db.Model):
     partner = db.relationship("Partner", backref="expenses")
     recorded_by_id = db.Column(db.Integer, db.ForeignKey("user.id"))
     source_data = db.Column(db.JSON)  # the full Google Sheet row it came from
+    confirmed_by = db.Column(db.String(300))  # "Name (email)" of the board member who confirmed it (see pending.py)
+    confirmed_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=utcnow)
 
     recorded_by = db.relationship("User")
@@ -600,6 +607,36 @@ class Expense(db.Model):
     @property
     def category_label(self):
         return COST_CATEGORIES[self.category_key]
+
+
+class PendingEntry(db.Model):
+    """A payment, cost or charge the app added on its own (Google Sheet sync, Excel import, monthly
+    dues). It stays out of every balance and report until a board member confirms it; confirming
+    creates the real Payment, Expense or Charge. Confirmed and rejected entries are kept as a record
+    of who decided, and so the sheet sync never brings a rejected row back."""
+    id = db.Column(db.Integer, primary_key=True)
+    kind = db.Column(db.String(10), nullable=False)      # 'payment', 'expense' or 'charge'
+    source = db.Column(db.String(10), nullable=False)    # 'sheet', 'excel' or 'dues'
+    unit_id = db.Column(db.Integer, db.ForeignKey("unit.id", ondelete="CASCADE"), index=True)  # none for building costs
+    entry_date = db.Column(db.Date, nullable=False)      # paid on / spent on / due date
+    amount_cents = db.Column(db.Integer, nullable=False)
+    description = db.Column(db.String(255))
+    fields = db.Column(db.JSON)                          # the entry's other fields (method, category, kind, period...)
+    sheet_key = db.Column(db.String(255), index=True)
+    source_data = db.Column(db.JSON)
+    status = db.Column(db.String(10), nullable=False, default="pending", index=True)  # pending, confirmed, rejected
+    decided_by_id = db.Column(db.Integer, db.ForeignKey("user.id", ondelete="SET NULL"))
+    decided_by_name = db.Column(db.String(120))          # kept as they were at the time, even if the account changes
+    decided_by_email = db.Column(db.String(255))
+    decided_at = db.Column(db.DateTime)
+    record_id = db.Column(db.Integer)                    # the Payment, Expense or Charge it became
+    created_at = db.Column(db.DateTime, default=utcnow)
+
+    unit = db.relationship("Unit", backref=db.backref("pending_entries", cascade="all, delete-orphan"))
+
+    @property
+    def decided_by(self):
+        return f"{self.decided_by_name} ({self.decided_by_email})" if self.decided_by_name else None
 
 
 class HandoffNonce(db.Model):

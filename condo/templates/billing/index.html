@@ -15,10 +15,13 @@
     <a class="btn" href="{{ url_for('sheet.index') }}">{% trans %}Google Sheet{% endtrans %}</a>
     <a class="btn" href="{{ url_for('importer.upload') }}">{% trans %}Import from Excel{% endtrans %}</a>
     {{ icon_link('plus', url_for('billing.new_charge'), _('Add charge')) }}
+    <a class="btn" href="{{ url_for('billing.to_confirm') }}">{% trans %}Pending{% endtrans %}{% if to_confirm %} <span class="bell-count inline">{{ to_confirm }}</span>{% endif %}</a>
     <a class="btn" href="{{ url_for('reimbursements.index') }}">{% trans %}Reimbursements{% endtrans %}{% if pending_reimbursements %} <span class="bell-count inline">{{ pending_reimbursements }}</span>{% endif %}</a>
     {% endif %}
   </div></div>
 
+{% if to_confirm %}<div class="flash flash-info">{% trans count=to_confirm %}{{ count }} entry added by the app is waiting for a board member to confirm it.{% pluralize %}{{ count }} entries added by the app are waiting for a board member to confirm them.{% endtrans %}
+  <a href="{{ url_for('billing.to_confirm') }}">{% trans %}Review them{% endtrans %}</a></div>{% endif %}
 {% if sheet_clashes %}<div class="flash flash-info">{% trans count=sheet_clashes %}{{ count }} old entry from before the Google Sheet makes balances differ from the sheet.{% pluralize %}{{ count }} old entries from before the Google Sheet make balances differ from the sheet.{% endtrans %}
   <a href="{{ url_for('sheet.index') }}">{% trans %}Review and remove them{% endtrans %}</a></div>{% endif %}
 {% if scope == 'all' %}{% include "billing/_tabs.html" %}{% endif %}

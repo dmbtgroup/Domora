@@ -6,7 +6,9 @@ from openpyxl import Workbook
 
 from condo import sheet_sync
 from condo.extensions import db
-from condo.models import Charge, Expense, Payment, Setting, Unit
+from condo.models import Charge, Expense, Payment, PendingEntry, Setting, Unit
+
+from .conftest import confirm_all
 
 HEADER = ["Date", "Unit", "Owner", "Type", "Amount", "Approved by Mostafa", "Source", "Notes"]
 
@@ -73,8 +75,14 @@ def test_apply_rebuilds_sheet_entries_and_keeps_manual_ones(app):
     summary = sheet_sync.apply(sheet_sync.parse(make_sheet()))
     u101 = db.session.scalar(db.select(Unit).where(Unit.number == "101"))
     assert u101.owner_name == "Alice Chen" and u101.monthly_fee_cents == 40000
+    # Nothing from the sheet is in the books until a board member confirms it...
+    assert u101.balance == -1000 and db.session.scalar(db.select(db.func.count(Expense.id))) == 0
+    assert summary["pending"] == summary["added"] > 0
+    # ...but the cross-check with the sheet counts what is waiting.
+    assert summary["mismatches"] == ["Unit 101: the app shows $40.00 (including entries waiting for confirmation) "
+                                     "but the sheet's Balances tab says $50.00."]
+    confirm_all()
     assert u101.balance == 5000 - 1000  # sheet balance minus the manual cash payment
-    assert summary["mismatches"] == ["Unit 101: the app shows $40.00 but the sheet's Balances tab says $50.00."]
     credit = db.session.scalar(db.select(Payment).where(Payment.method == "purchase credit"))
     assert credit.amount_cents == 3000 and "Leaf blower" in credit.notes
     expense = db.session.scalar(db.select(Expense))
@@ -112,6 +120,9 @@ def test_flow_preview_confirm_auto(admin_client, monkeypatch):
     assert db.session.scalar(db.select(db.func.count(Expense.id))) == 0  # preview writes nothing
 
     admin_client.post(resp.headers["Location"] + "/apply")
+    assert db.session.scalar(db.select(db.func.count(Expense.id))) == 0  # waiting for confirmation
+    assert db.session.scalar(db.select(db.func.count(PendingEntry.id)).where(PendingEntry.kind == "expense")) == 1
+    confirm_all()
     assert db.session.scalar(db.select(db.func.count(Expense.id))) == 1
     admin_client.post("/sheet/auto", data={"auto": "on"})
     assert sheet_sync.config()["auto"] is True
@@ -146,6 +157,7 @@ def test_cron_requires_secret_and_syncs_only_changes(app, client, monkeypatch):
                                             "n/a", "Interac", None]],
                                balances=[("#101", "Alice Chen", 50.0), ("#102", "Bob Okafor", 0.0)])
     assert client.get("/sheet/cron", headers=auth).json == {"status": "synced"}
+    confirm_all()
     assert db.session.scalar(db.select(Unit).where(Unit.number == "102")).balance == 0
 
 
@@ -164,6 +176,7 @@ def test_cron_records_fetch_errors(app, client, monkeypatch):
 
 def test_sheet_entries_deleted_or_edited_in_the_app_stay_that_way(admin_client):
     sheet_sync.apply(sheet_sync.parse(make_sheet()))
+    confirm_all()
     pay = db.session.scalar(db.select(Payment).where(Payment.origin == "sheet"))
     pay_id, amount = pay.id, pay.amount_cents
     assert b"from sheet" in admin_client.get(f"/accounting/unit/{pay.unit_id}").data
@@ -183,28 +196,36 @@ def test_sheet_entries_deleted_or_edited_in_the_app_stay_that_way(admin_client):
 
 def test_sync_adds_only_new_rows(app):
     first = sheet_sync.apply(sheet_sync.parse(make_sheet()))
+    confirm_all()
     n = db.session.scalar(db.select(db.func.count(Payment.id)))
     new_row = [datetime(2026, 11, 20), "#102", "Bob Okafor", "Fee payment", 350.0, "n/a", "Interac", None]
     summary = sheet_sync.apply(sheet_sync.parse(make_sheet([new_row])))
+    confirm_all()
     assert first["added"] > 0 and summary["added"] == 1
     assert db.session.scalar(db.select(db.func.count(Payment.id))) == n + 1
     # The same line twice in the sheet is two entries.
     summary = sheet_sync.apply(sheet_sync.parse(make_sheet([new_row, new_row])))
+    confirm_all()
     assert summary["added"] == 1 and db.session.scalar(db.select(db.func.count(Payment.id))) == n + 2
 
 
 def test_entries_synced_before_keys_get_them_once(app):
     sheet_sync.apply(sheet_sync.parse(make_sheet()))
+    confirm_all()
     for model in (Charge, Payment, Expense):
         db.session.execute(db.update(model).values(sheet_key=None).where(model.origin == "sheet"))
     db.session.commit()
     sheet_sync.apply(sheet_sync.parse(make_sheet()))
     assert db.session.scalar(db.select(db.func.count(Charge.id)).where(Charge.sheet_key.is_(None))) == 0
     assert db.session.scalar(db.select(db.func.count(Charge.id)).where(Charge.origin == "sheet")) == 4
+    # Rows confirmed before go back in the books as they were, still stamped with who confirmed them.
+    assert db.session.scalar(db.select(db.func.count(PendingEntry.id)).where(PendingEntry.status == "pending")) == 0
+    assert db.session.scalar(db.select(Charge).where(Charge.origin == "sheet")).confirmed_by == "Admin (admin@test.com)"
 
 
 def test_unit_page_adds_and_deletes_charges_and_payments(admin_client):
     sheet_sync.apply(sheet_sync.parse(make_sheet()))
+    confirm_all()
     u101 = db.session.scalar(db.select(Unit).where(Unit.number == "101"))
     page = admin_client.get(f"/accounting/?unit={u101.id}&year=2026").data.decode()
     assert f"/accounting/charges/new?unit_id={u101.id}" in page and f"/accounting/payments/new?unit_id={u101.id}" in page
@@ -292,6 +313,7 @@ def test_resolve_clashes_with_imported_openings(admin_client):
     page = admin_client.get("/sheet/").data.decode()
     assert "1 old entry blocks the sheet" in page and "$2,247.66" in page
     admin_client.post("/sheet/resolve-clashes")
+    confirm_all()
     assert db.session.get(Unit, u101.id).balance == 5000  # now matches the Balances tab
     assert "block the sheet" not in admin_client.get("/sheet/").data.decode()
 
@@ -316,10 +338,12 @@ def test_imported_opening_is_replaced_even_when_the_sheet_opens_at_zero(admin_cl
     resp = admin_client.post("/sheet/preview", data={"workbook": (io.BytesIO(buf.getvalue()), "log.xlsx")},
                              content_type="multipart/form-data")
     admin_client.post(resp.headers["Location"] + "/apply")
+    confirm_all()
     assert "2 old entries from before the Google Sheet" in admin_client.get("/accounting/").data.decode()
     page = admin_client.get("/sheet/").data.decode()
     assert "2 old entries block the sheet" in page and "$884.21" in page and "$10.83" in page
     admin_client.post("/sheet/resolve-clashes")
+    confirm_all()
     assert not db.session.scalars(db.select(Charge).where(Charge.kind == "opening", Charge.origin.is_(None))).all()
     assert db.session.get(Unit, u101.id).balance == 40000 - 40000 - 5000  # fee 400 − paid 400 − contribution 50
     assert "old entries from before" not in admin_client.get("/accounting/").data.decode()

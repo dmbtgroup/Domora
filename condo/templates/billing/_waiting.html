@@ -1,0 +1,14 @@
+{# A unit's payments that arrived but aren't confirmed by the board yet. Needs: waiting. #}
+{% if waiting %}
+<section class="card">
+  <h2>{% trans %}Received, waiting for board confirmation{% endtrans %} <span class="muted count">{{ waiting|length }}</span></h2>
+  <p class="muted">{% trans %}These payments are not in the balance yet. They are added as soon as a board member confirms them.{% endtrans %}</p>
+  <table>
+    <thead><tr><th>{% trans %}Date{% endtrans %}</th><th>{% trans %}Details{% endtrans %}</th><th class="num">{% trans %}Amount{% endtrans %}</th><th></th></tr></thead>
+    <tbody>{% for e in waiting %}
+      <tr><td class="nowrap">{{ e.entry_date|fdate('iso') }}</td><td class="muted">{{ (e.description or '—')|truncate(60) }}</td>
+        <td class="num">{{ e.amount_cents|money }}</td><td><span class="badge waiting">{% trans %}Waiting for confirmation{% endtrans %}</span></td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+{% endif %}

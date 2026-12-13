@@ -22,6 +22,7 @@
   <div class="stat"><span>{{ balance(unit.balance) }}</span>{{ _('Owed today') if unit.balance > 0 else _('In credit today') if unit.balance < 0 else _('Balance today') }}</div>
   <div class="stat"><span>{{ unit.monthly_fee_cents|money }}</span>{% trans %}Monthly fee{% endtrans %}</div>
 </div>
+{% include "billing/_waiting.html" %}
 
 <div class="grid two">
   <section class="card">

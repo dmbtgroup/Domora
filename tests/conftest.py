@@ -48,3 +48,13 @@ def admin_client(client):
 def alice_client(client):
     login(client, "alice@test.com")
     return client
+
+
+def confirm_all(email="admin@test.com"):
+    """A board member confirms every entry waiting for confirmation (sheet, Excel, monthly dues)."""
+    from condo import pending
+    from condo.models import PendingEntry
+    board = db.session.scalar(db.select(User).where(User.email == email))
+    for entry in db.session.scalars(pending.waiting().order_by(PendingEntry.id)).all():
+        pending.confirm(entry, board)
+    db.session.commit()

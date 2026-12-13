@@ -101,7 +101,15 @@ def apply(batch_id):
     problems = len(summary["mismatches"]) + len(summary["skipped"])
     flash("Sheet loaded." + (f" {problems} item(s) need a look — see below." if problems else
                              " Every unit's balance matches the sheet."), "success" if not problems else "info")
+    _flash_waiting(summary)
     return redirect(url_for("sheet.index"))
+
+
+def _flash_waiting(summary):
+    if summary.get("pending"):
+        flash(ngettext("%(num)s new entry is waiting for a board member to confirm it before it counts in the books.",
+                       "%(num)s new entries are waiting for a board member to confirm them before they count in the books.",
+                       summary["pending"]), "info")
 
 
 def _latest_plan():
@@ -127,6 +135,7 @@ def resolve_clashes():
                    "Removed %(num)s old entries and re-applied the sheet.", len(clashes)), "success" if not problems else "info")
     flash(_("Every unit's balance now matches the sheet.") if not problems
           else _("%(problems)s item(s) still need a look.", problems=problems), "success" if not problems else "info")
+    _flash_waiting(summary)
     return redirect(url_for("sheet.index"))
 
 

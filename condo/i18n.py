@@ -24,6 +24,10 @@ class _Lazy(LazyString):
 def lazy_gettext(string, **variables):
     return _Lazy(gettext, string, **variables)
 
+
+def lazy_ngettext(singular, plural, num, **variables):
+    return _Lazy(ngettext, singular, plural, num, **variables)
+
 LANGUAGES = {"en": "English", "fr": "Français"}
 DEFAULT = "en"
 babel = Babel()
