@@ -123,7 +123,7 @@ def seed_demo_data():
         y, m = today.year, today.month - back
         while m < 1:
             y, m = y - 1, m + 12
-        generate_dues(y, m)
+        generate_dues(y, m, confirmed=True)
 
     # Most units are paid up for earlier months; a couple are behind.
     for i, unit in enumerate(units):

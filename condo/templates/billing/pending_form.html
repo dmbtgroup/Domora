@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}{% trans %}Edit before confirming{% endtrans %}{% endblock %}
+{% block content %}
+<h1>{% trans kind=kinds.get(entry.kind, entry.kind) %}Edit before confirming · {{ kind }}{% endtrans %}</h1>
+<p class="muted">{% trans source=sources.get(entry.source, entry.source) %}Added by: {{ source }}.{% endtrans %}
+  {% if entry.source_data and entry.source_data.row %}{% trans row=entry.source_data.row %}Google Sheet row {{ row }}.{% endtrans %}{% endif %}
+  {% if entry.source == 'sheet' %}{% trans %}Changing it here does not change the sheet.{% endtrans %}{% endif %}</p>
+<form method="post" class="card narrow">
+  {{ csrf() }}
+  <div class="row">
+    {% if entry.kind != 'expense' %}
+    <label>{% trans %}Unit{% endtrans %} <select name="unit_id" required>
+      {% for u in units %}<option value="{{ u.id }}" {{ 'selected' if request.form.get('unit_id', entry.unit_id)|string == u.id|string }}>{{ u.number }}</option>{% endfor %}</select></label>
+    {% else %}
+    <label>{% trans %}Category{% endtrans %} <select name="category">
+      {% for k, label in categories.items() %}<option value="{{ k }}" {{ 'selected' if request.form.get('category', (entry.fields or {}).get('category')) == k }}>{{ label }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label>{% trans %}Date{% endtrans %} <input type="date" name="entry_date" required value="{{ request.form.get('entry_date', entry.entry_date.isoformat()) }}"></label>
+  </div>
+  <label>{% trans %}Description{% endtrans %} <input name="description" {{ 'required' if entry.kind != 'payment' }} value="{{ request.form.get('description', entry.description or '') }}"></label>
+  <label>{% trans %}Amount{% endtrans %} <span class="money-input"><input name="amount" inputmode="decimal" required value="{{ request.form.get('amount', '%.2f'|format(entry.amount_cents / 100)) }}"></span></label>
+  <div class="form-actions">
+    <button class="btn primary" name="then" value="confirm">{% trans %}Save and confirm{% endtrans %}</button>
+    <button class="btn" name="then" value="save">{% trans %}Save, confirm later{% endtrans %}</button>
+    <a href="{{ url_for('billing.to_confirm') }}">{% trans %}Cancel{% endtrans %}</a>
+  </div>
+</form>
+{% endblock %}

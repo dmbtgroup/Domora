@@ -1,13 +1,15 @@
 """Import units, owner names and opening balances from the Excel workbook.
 
 Uploading only parses the file and stores the result; nothing is written to the
-units or the ledger until the manager clicks "Load" for each dataset.
+units or the ledger until the manager clicks "Load" for each dataset. Opening balances then
+wait for a board member to confirm them (see pending.py) before they count in the books.
 """
 import copy
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
+from .. import pending
 from ..extensions import db
 from ..importer import ImportError_, month_end, month_label, parse_workbook
 from ..models import Charge, ImportBatch, Unit, utcnow
@@ -133,6 +135,7 @@ def load(batch_id, step):
             due = month_end(period)
             already = set(db.session.scalars(
                 db.select(Charge.unit_id).where(Charge.kind == "opening", Charge.period == period)))
+            already |= {unit_id for unit_id, kind, p in pending.waiting_charges() if kind == "opening" and p == period}
             added = skipped = 0
             for row in payload["units"]:
                 unit = existing[row["number"]]
@@ -141,11 +144,14 @@ def load(batch_id, step):
                     continue
                 note = f", incl. {money(row['interest_cents'])} late interest" if row["interest_cents"] else ""
                 kind = "owed" if row["balance_cents"] > 0 else "credit"
-                db.session.add(Charge(
-                    unit=unit, kind="opening", period=period, due_date=due, amount_cents=row["balance_cents"],
-                    description=f"Opening balance ({kind}) from spreadsheet, end of {month_label(period)}{note}"))
+                pending.queue(
+                    "charge", "excel", unit=unit, kind="opening", period=period, due_date=due,
+                    amount_cents=row["balance_cents"],
+                    description=f"Opening balance ({kind}) from spreadsheet, end of {month_label(period)}{note}")
                 added += 1
-            summary = f"Opening balances added to {added} unit(s); {skipped} skipped (zero or already loaded)."
+            pending.announce(added, "excel")
+            summary = (f"Opening balances for {added} unit(s) are waiting for a board member to confirm them; "
+                       f"{skipped} skipped (zero or already loaded).")
 
     _mark_loaded(batch, step, summary)
     db.session.commit()

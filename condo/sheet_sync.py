@@ -2,7 +2,8 @@
 
 The sheet is the transaction log. A sync adds the rows that haven't been synced yet
 (opening balances, monthly fees, payments, purchase credits and building expenses),
-recognising each row by its key (see entry_keys). Rows already synced are left as
+recognising each row by its key (see entry_keys). New rows wait for a board member to
+confirm them before they reach the books (see pending.py). Rows already synced are left as
 they are in the app, so an entry edited or deleted in the app stays that way.
 Entries typed into the app by hand are never touched.
 
@@ -28,6 +29,7 @@ import urllib.error
 import urllib.request
 from datetime import date, datetime
 
+from . import pending
 from .extensions import db
 from .models import OWNER_ROLES, Charge, guess_cost_category, allowed_positions, hand_over_policies, Expense, Owner, Payment, Setting, Unit, utcnow
 from .i18n import gettext as _
@@ -370,6 +372,20 @@ def _truncate(text, n):
     return text if len(text) <= n else text[: n - 1] + "…"
 
 
+def _book(entry_kind, confirmed, **fields):
+    """Queue a new sheet row for confirmation; one confirmed before goes back in the books as it was."""
+    earlier = confirmed.get(fields["sheet_key"])
+    if earlier is None:
+        pending.queue(entry_kind, ORIGIN, **fields)
+        return 1
+    fields = {k: v for k, v in fields.items() if not (entry_kind == "charge" and k == "source_data")}
+    record = pending.MODELS[entry_kind](**fields, confirmed_by=earlier.decided_by, confirmed_at=earlier.decided_at)
+    db.session.add(record)
+    db.session.flush()
+    earlier.record_id = record.id
+    return 0
+
+
 def apply(plan):
     """Replace all sheet-sourced entries with the plan's. Returns a summary dict."""
     existing = {u.number: u for u in db.session.scalars(db.select(Unit))}
@@ -398,10 +414,12 @@ def apply(plan):
             db.session.execute(db.delete(model).where(model.origin == ORIGIN))
         db.session.flush()
         db.session.expire_all()  # bulk deletes bypass the session; drop stale relationship caches
-    known = set(Setting.get(REMOVED_SETTING) or [])
+    # Rows a board member already confirmed and the rebuild above just removed go straight back.
+    confirmed = pending.confirmed_by_key() if legacy else {}
+    known = set(Setting.get(REMOVED_SETTING) or []) | (pending.known_sheet_keys() - set(confirmed))
     for model in (Charge, Payment, Expense):
         known |= set(db.session.scalars(db.select(model.sheet_key).where(model.sheet_key.is_not(None))))
-    added = 0
+    added = queued = 0
 
     if plan.get("owners") is not None:
         _sync_owners(plan["owners"], existing)
@@ -409,6 +427,7 @@ def apply(plan):
     # Charges that were entered in the app for the same unit, kind and month would clash.
     taken = set(db.session.execute(
         db.select(Charge.unit_id, Charge.kind, Charge.period).where(Charge.period.is_not(None))).all())
+    taken |= pending.waiting_charges()
     skipped = []
     for e in entries:
         if e["key"] in known:
@@ -420,12 +439,12 @@ def apply(plan):
                "source": e.get("source") or None, "notes": e.get("notes") or None}
         if e["category"] == "expense":
             added += 1
-            db.session.add(Expense(spent_on=when, amount_cents=e["amount_cents"], origin=ORIGIN, sheet_key=e["key"],
-                                   category=guess_cost_category(f"{e['notes']} {e['kind']}"),
-                                   description=_truncate(e["notes"] or e["kind"], 255),
-                                   approved_by=_truncate(e["approved"], 255) or None,
-                                   source=_truncate(e["source"], 255) or None, source_data=row,
-                                   notes=e["notes"] if e["notes"] and len(e["notes"]) > 255 else None))
+            queued += _book("expense", confirmed, spent_on=when, amount_cents=e["amount_cents"], origin=ORIGIN,
+                                sheet_key=e["key"], category=guess_cost_category(f"{e['notes']} {e['kind']}"),
+                                description=_truncate(e["notes"] or e["kind"], 255),
+                                approved_by=_truncate(e["approved"], 255) or None,
+                                source=_truncate(e["source"], 255) or None, source_data=row,
+                                notes=e["notes"] if e["notes"] and len(e["notes"]) > 255 else None)
             continue
         unit = existing[e["unit"]]
         if e["category"] in ("opening", "dues"):
@@ -438,24 +457,31 @@ def apply(plan):
                 continue
             taken.add((unit.id, kind, period))
             added += 1
-            db.session.add(Charge(unit=unit, kind=kind, period=period, due_date=when, origin=ORIGIN, sheet_key=e["key"],
-                                  amount_cents=e["amount_cents"], description=_truncate(note, 255)))
+            queued += _book("charge", confirmed, unit=unit, kind=kind, period=period, due_date=when, origin=ORIGIN,
+                                sheet_key=e["key"], amount_cents=e["amount_cents"], description=_truncate(note, 255))
         else:
             method = "purchase credit" if e["category"] == "credit" else (
                 "bank transfer" if "interac" in e["source"].lower() else "other")
             added += 1
-            db.session.add(Payment(unit=unit, amount_cents=e["amount_cents"], paid_on=when, method=method,
-                                   origin=ORIGIN, sheet_key=e["key"], notes=_truncate(note, 255), source_data=row))
+            queued += _book("payment", confirmed, unit=unit, amount_cents=e["amount_cents"], paid_on=when, method=method,
+                                origin=ORIGIN, sheet_key=e["key"], notes=_truncate(note, 255), source_data=row)
     db.session.flush()
 
+    pending.announce(queued, ORIGIN)
+
+    # Compare with the sheet as if the entries waiting for confirmation were confirmed.
     mismatches = []
     for u in plan["units"]:
         expected = u["sheet_balance_cents"]
-        if expected is not None and existing[u["number"]].balance != expected:
-            mismatches.append(f"Unit {u['number']}: the app shows {cents_str(existing[u['number']].balance)} "
+        unit = existing[u["number"]]
+        waiting = pending.unit_net(unit.id)
+        if expected is not None and unit.balance + waiting != expected:
+            extra = " (including entries waiting for confirmation)" if waiting else ""
+            mismatches.append(f"Unit {u['number']}: the app shows {cents_str(unit.balance + waiting)}{extra} "
                               f"but the sheet's Balances tab says {cents_str(expected)}.")
     summary = {"at": utcnow().isoformat(timespec="seconds"), "hash": plan["hash"], "counts": plan["counts"],
                "units_created": created, "skipped": skipped, "mismatches": mismatches, "added": added,
+               "pending": queued,
                "warnings": plan["warnings"]}
     Setting.put("sheet_last_sync", summary)
     db.session.commit()

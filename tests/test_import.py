@@ -6,7 +6,9 @@ from openpyxl import Workbook
 
 from condo.extensions import db
 from condo.importer import ImportError_, parse_workbook
-from condo.models import Charge, ImportBatch, Unit
+from condo.models import Charge, ImportBatch, PendingEntry, Unit
+
+from .conftest import confirm_all
 
 UNITS = [("KIAN", "#161", 0.6), ("GILLES", "#165", 0.4)]
 
@@ -106,6 +108,13 @@ def test_each_dataset_loads_separately(admin_client):
     assert db.session.get(Unit, u161.id).owner_name == "Nicolas & Marise"
 
     admin_client.post(f"/import/{batch_id}/load/balances")
+    assert db.session.get(Unit, u161.id).balance == 0  # waiting for a board member to confirm
+    waiting = db.session.scalar(db.select(PendingEntry).where(PendingEntry.unit_id == u161.id))
+    assert (waiting.source, waiting.kind, waiting.amount_cents) == ("excel", "charge", 10000)
+    location = upload(admin_client, month="2026-09").headers["Location"]
+    admin_client.post(location.rstrip("/") + "/load/balances")  # a second upload doesn't queue it twice
+    assert db.session.scalar(db.select(db.func.count(PendingEntry.id)).where(PendingEntry.unit_id == u161.id)) == 1
+    confirm_all()
     assert db.session.get(Unit, u161.id).balance == 10000
     opening = db.session.scalar(db.select(Charge).where(Charge.unit_id == u161.id))
     assert opening.due_date == date(2026, 9, 30) and "$4.50 late interest" in opening.description
@@ -122,6 +131,7 @@ def test_credit_balance_and_manual_form_cannot_create_opening(admin_client):
     location = upload(admin_client, month="2026-10").headers["Location"]
     admin_client.post(location.rstrip("/") + "/load/units")
     admin_client.post(location.rstrip("/") + "/load/balances")
+    confirm_all()
     u165 = db.session.scalar(db.select(Unit).where(Unit.number == "165"))
     assert u165.balance == -7525
     resp = admin_client.post("/accounting/charges/new", data={"unit_id": str(u165.id), "kind": "opening",

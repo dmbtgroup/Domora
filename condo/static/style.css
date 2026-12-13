@@ -100,6 +100,8 @@ form .btn.primary + a { margin-left: .8rem; }
 .status-in_progress { color: var(--warn); }
 .status-resolved { color: var(--ok); }
 .status-closed { color: var(--muted); }
+.status-rejected { color: var(--danger); }
+.badge.waiting { color: var(--warn); }
 .prio-low { color: var(--muted); }
 .prio-normal { color: var(--primary); }
 .prio-high { color: var(--warn); }

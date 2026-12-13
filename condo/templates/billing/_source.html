@@ -41,4 +41,8 @@
       {% if item.recorded_by %}{% trans name=item.recorded_by.name, when=item.created_at|fdatetime('medium') %}By {{ name }} on {{ when }} UTC.{% endtrans %}
       {% else %}{% trans when=item.created_at|fdatetime('medium') %}On {{ when }} UTC.{% endtrans %}{% endif %}</p>
   {% endif %}
+  {% if item.confirmed_by %}
+    <p class="source-line"><span class="badge status-resolved">{% trans %}Confirmed{% endtrans %}</span>
+      {% trans who=item.confirmed_by, when=item.confirmed_at|fdatetime('medium') %}By {{ who }} on {{ when }} UTC.{% endtrans %}</p>
+  {% endif %}
 </section>

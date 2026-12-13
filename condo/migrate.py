@@ -58,6 +58,12 @@ ADDED_COLUMNS = [
     ("maintenance_request", "quote_decided_at", "TIMESTAMP"),
     ("maintenance_request", "quote_decision_note", "TEXT"),
     ("announcement", "audience", "JSON"),
+    ("charge", "confirmed_by", "VARCHAR(300)"),
+    ("charge", "confirmed_at", "TIMESTAMP"),
+    ("payment", "confirmed_by", "VARCHAR(300)"),
+    ("payment", "confirmed_at", "TIMESTAMP"),
+    ("expense", "confirmed_by", "VARCHAR(300)"),
+    ("expense", "confirmed_at", "TIMESTAMP"),
 ]
 
 # Data fixes that run after the columns exist. Each must be safe to repeat.
