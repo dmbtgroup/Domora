@@ -1,4 +1,4 @@
-"""Accounting › To confirm: entries the app added on its own, waiting for a board member.
+"""Accounting › Pending: entries the app added on its own, waiting for a board member.
 
 Any board member can confirm, edit then confirm, or reject an entry; each decision is stamped
 with their name and email. Accounting staff can look but not decide.

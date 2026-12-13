@@ -15,7 +15,7 @@
     <a class="btn" href="{{ url_for('sheet.index') }}">{% trans %}Google Sheet{% endtrans %}</a>
     <a class="btn" href="{{ url_for('importer.upload') }}">{% trans %}Import from Excel{% endtrans %}</a>
     {{ icon_link('plus', url_for('billing.new_charge'), _('Add charge')) }}
-    <a class="btn" href="{{ url_for('billing.to_confirm') }}">{% trans %}To confirm{% endtrans %}{% if to_confirm %} <span class="bell-count inline">{{ to_confirm }}</span>{% endif %}</a>
+    <a class="btn" href="{{ url_for('billing.to_confirm') }}">{% trans %}Pending{% endtrans %}{% if to_confirm %} <span class="bell-count inline">{{ to_confirm }}</span>{% endif %}</a>
     <a class="btn" href="{{ url_for('reimbursements.index') }}">{% trans %}Reimbursements{% endtrans %}{% if pending_reimbursements %} <span class="bell-count inline">{{ pending_reimbursements }}</span>{% endif %}</a>
     {% endif %}
   </div></div>

@@ -102,7 +102,7 @@ def create_app(test_config=None):
 
     from . import models  # noqa: F401  (register models)
     from .views import amenities, announcements, auth, billing, dashboard, directory, documents, fees, importer, insurance, notifications, reimbursements, maintenance, owners, partners, residents, sheet, units, votes
-    from .views import pending as _pending  # noqa: F401  (Accounting › To confirm routes, on the billing blueprint)
+    from .views import pending as _pending  # noqa: F401  (Accounting › Pending routes, on the billing blueprint)
 
     for bp in (auth.bp, dashboard.bp, units.bp, residents.bp, billing.bp,
                maintenance.bp, announcements.bp, amenities.bp, importer.bp, sheet.bp, owners.bp, directory.bp, documents.bp, insurance.bp, billing.legacy, notifications.bp, reimbursements.bp, fees.bp, votes.bp, partners.bp):

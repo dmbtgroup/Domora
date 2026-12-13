@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 17:24+0000\n"
+"POT-Creation-Date: 2026-12-13 23:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -3964,9 +3964,6 @@ msgstr "Fin"
 
 msgid "To change this entry, edit it in the sheet; the next sync updates the app."
 msgstr "Pour modifier cette entrée, changez-la dans la feuille; la prochaine synchronisation mettra l’application à jour."
-
-msgid "To confirm"
-msgstr "À confirmer"
 
 #, python-format
 msgid "To: %(who)s"

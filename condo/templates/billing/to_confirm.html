@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon_link %}
 {% from "_macros.html" import csrf %}
-{% block title %}{% trans %}To confirm{% endtrans %}{% endblock %}
+{% block title %}{% trans %}Pending{% endtrans %}{% endblock %}
 {% macro unit_cell(e) %}{{ e.unit.number if e.unit else _('Building') }}{% endmacro %}
 {% macro source_cell(e) %}<span class="tag">{{ sources.get(e.source, e.source) }}</span>{% if e.source_data and e.source_data.row %} <span class="muted">{% trans row=e.source_data.row %}row {{ row }}{% endtrans %}</span>{% endif %}{% endmacro %}
 {% block content %}
-<div class="head"><h1>{% trans %}To confirm{% endtrans %}</h1></div>
+<div class="head"><h1>{% trans %}Pending{% endtrans %}</h1></div>
 <p class="muted">{% trans %}Payments, costs and charges the app added on its own (Google Sheet, Excel import, monthly dues). They count in no balance or report until a board member confirms them. Owners see their waiting payments as received, waiting for confirmation.{% endtrans %}</p>
 
 <section class="card">
