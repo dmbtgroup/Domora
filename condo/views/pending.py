@@ -1,7 +1,9 @@
-"""Accounting › Pending: entries the app added on its own, waiting for a board member.
+"""Accounting's "Pending" sections: confirm, edit or reject entries brought in from a spreadsheet.
 
-Any board member can confirm, edit then confirm, or reject an entry; each decision is stamped
-with their name and email. Accounting staff can look but not decide.
+Pending entries show at the top of Accounting's Payments, Costs and Charges panels (and in each
+unit's view). Any board member can confirm one, confirm all, edit one before confirming it, or
+reject one; each decision is stamped with their name and email. Accounting staff can see the
+entries but not decide.
 """
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -10,12 +12,9 @@ from .. import pending
 from ..extensions import db
 from ..i18n import gettext as _, ngettext
 from ..models import COST_CATEGORIES, PendingEntry, Unit
+from ..navigation import safe_back
 from ..utils import parse_date, parse_money
 from .billing import bp
-
-
-def _can_view():
-    return current_user.is_admin or current_user.can("accounting")
 
 
 def _board_only():
@@ -23,66 +22,74 @@ def _board_only():
         abort(403)
 
 
+def _back():
+    return redirect(safe_back() or url_for("billing.index", _anchor="pending"))
+
+
+def _waiting_entry(entry_id):
+    entry = db.session.get(PendingEntry, entry_id) or abort(404)
+    if entry.status != "pending":
+        flash(_("This entry was already decided."), "info")
+        return None
+    return entry
+
+
+def _clash_message(entry):
+    f = entry.fields or {}
+    return _("Unit %(unit)s already has a %(kind)s charge for %(period)s, so this one was not added. "
+             "Reject it, or remove the other charge first.", unit=entry.unit.number if entry.unit else "—",
+             kind=f.get("kind", ""), period=f.get("period", ""))
+
+
 @bp.route("/to-confirm")
 @login_required
 def to_confirm():
-    if not _can_view():
-        abort(403)
-    entries = db.session.scalars(pending.waiting().order_by(PendingEntry.entry_date, PendingEntry.id)).all()
-    decided = db.session.scalars(db.select(PendingEntry).where(PendingEntry.status != "pending")
-                                 .order_by(PendingEntry.decided_at.desc(), PendingEntry.id.desc()).limit(100)).all()
-    return render_template("billing/to_confirm.html", entries=entries, decided=decided,
-                           kinds=pending.KIND_LABELS, sources=pending.SOURCE_LABELS, can_decide=current_user.is_admin)
+    """The old Pending page: its links (in notifications already sent) now open Accounting."""
+    return redirect(url_for("billing.index", _anchor="pending"))
 
 
-def _selected():
-    ids = [int(x) for x in request.form.getlist("entry") if x.isdigit()]
-    if not ids:
-        return []
-    return db.session.scalars(pending.waiting().where(PendingEntry.id.in_(ids))
-                              .order_by(PendingEntry.entry_date, PendingEntry.id)).all()
-
-
-@bp.route("/to-confirm/confirm", methods=["POST"])
+@bp.route("/pending/<int:entry_id>/confirm", methods=["POST"])
 @login_required
-def confirm_entries():
+def confirm_entry(entry_id):
     _board_only()
-    entries = _selected()
-    if not entries:
-        flash(_("Select at least one entry."), "error")
-        return redirect(url_for("billing.to_confirm"))
-    done, clashes = 0, []
-    for entry in entries:
+    entry = _waiting_entry(entry_id)
+    if entry is not None:
         try:
             pending.confirm(entry, current_user)  # a clash is found before anything is written
-            done += 1
+            db.session.commit()
+            flash(_("Confirmed and posted."), "success")
         except pending.Clash:
-            clashes.append(entry)
+            flash(_clash_message(entry), "error")
+    return _back()
+
+
+@bp.route("/pending/<int:entry_id>/reject", methods=["POST"])
+@login_required
+def reject_entry(entry_id):
+    _board_only()
+    entry = _waiting_entry(entry_id)
+    if entry is not None:
+        pending.reject(entry, current_user)
+        db.session.commit()
+        flash(_("Rejected; it will not be added to the books."), "success")
+    return _back()
+
+
+@bp.route("/pending/confirm-all", methods=["POST"])
+@login_required
+def confirm_all():
+    _board_only()
+    kind = request.form.get("kind")
+    if kind not in pending.KINDS:
+        abort(400)
+    raw = request.form.get("unit_id", "")
+    done, clashes = pending.confirm_all(kind, current_user, int(raw) if raw.isdigit() else None)
     db.session.commit()
     if done:
-        flash(ngettext("%(num)s entry confirmed and added to the books.",
-                       "%(num)s entries confirmed and added to the books.", done), "success")
+        flash(ngettext("%(num)s entry confirmed and posted.", "%(num)s entries confirmed and posted.", done), "success")
     for entry in clashes:
-        flash(_("Unit %(unit)s already has a %(kind)s charge for %(period)s, so this one was not added. "
-                "Reject it, or remove the other charge first.", unit=entry.unit.number if entry.unit else "—",
-                kind=(entry.fields or {}).get("kind", ""), period=(entry.fields or {}).get("period", "")), "error")
-    return redirect(url_for("billing.to_confirm"))
-
-
-@bp.route("/to-confirm/reject", methods=["POST"])
-@login_required
-def reject_entries():
-    _board_only()
-    entries = _selected()
-    if not entries:
-        flash(_("Select at least one entry."), "error")
-        return redirect(url_for("billing.to_confirm"))
-    for entry in entries:
-        pending.reject(entry, current_user)
-    db.session.commit()
-    flash(ngettext("%(num)s entry rejected; it will not be added to the books.",
-                   "%(num)s entries rejected; they will not be added to the books.", len(entries)), "success")
-    return redirect(url_for("billing.to_confirm"))
+        flash(_clash_message(entry), "error")
+    return _back()
 
 
 def _signed_amount(raw):
@@ -93,15 +100,14 @@ def _signed_amount(raw):
     return -cents if negative else cents
 
 
-@bp.route("/to-confirm/<int:entry_id>", methods=["GET", "POST"])
+@bp.route("/pending/<int:entry_id>", methods=["GET", "POST"])
 @login_required
 def edit_pending(entry_id):
     """Fix an entry before confirming it: date, amount, description, unit (and a cost's category)."""
     _board_only()
-    entry = db.session.get(PendingEntry, entry_id) or abort(404)
-    if entry.status != "pending":
-        flash(_("This entry was already decided."), "info")
-        return redirect(url_for("billing.to_confirm"))
+    entry = _waiting_entry(entry_id)
+    if entry is None:
+        return _back()
     units = db.session.scalars(db.select(Unit).order_by(Unit.number)).all()
     errors = []
     if request.method == "POST":
@@ -111,6 +117,8 @@ def edit_pending(entry_id):
             errors.append(str(exc))
         try:
             amount = _signed_amount(request.form.get("amount"))
+            if entry.kind == "expense":  # the form shows a cost as money spent, like the Costs panel
+                amount = -amount
         except ValueError:
             errors.append(_("Enter a valid amount."))
         description = request.form.get("description", "").strip()[:255]
@@ -138,13 +146,13 @@ def edit_pending(entry_id):
                 except pending.Clash:
                     db.session.commit()
                     flash(_("Saved, but not confirmed: the unit already has that charge for that month."), "error")
-                    return redirect(url_for("billing.to_confirm"))
+                    return _back()
                 db.session.commit()
                 flash(_("Entry saved, confirmed and added to the books."), "success")
             else:
                 db.session.commit()
                 flash(_("Entry saved. It is still waiting for confirmation."), "success")
-            return redirect(url_for("billing.to_confirm"))
+            return _back()
         for e in errors:
             flash(e, "error")
     return render_template("billing/pending_form.html", entry=entry, units=units, categories=COST_CATEGORIES,

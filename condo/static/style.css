@@ -102,6 +102,11 @@ form .btn.primary + a { margin-left: .8rem; }
 .status-closed { color: var(--muted); }
 .status-rejected { color: var(--danger); }
 .badge.waiting { color: var(--warn); }
+.part-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; margin: .9rem 0 .35rem; color: var(--muted); }
+.part-label.pending-label { color: var(--warn); }
+.pending-part { border-bottom: 1px dashed var(--border); padding-bottom: .6rem; }
+.pending-part .pending-all { display: block; margin-top: .5rem; text-align: right; }
+.icon-btn.ok { color: var(--ok); }
 .prio-low { color: var(--muted); }
 .prio-normal { color: var(--primary); }
 .prio-high { color: var(--warn); }

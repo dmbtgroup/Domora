@@ -1,13 +1,15 @@
-"""Money the app adds on its own waits for a board member to confirm it.
+"""Money brought in from a spreadsheet waits for a board member to confirm it.
 
-The Google Sheet sync, the Excel import and monthly dues generation don't write payments,
-costs or charges straight into the books. They queue a PendingEntry instead. Until a board
-member confirms it, the entry counts in no balance, report or reminder. Confirming creates the
-real Payment, Expense or Charge and stamps it with the name and email of the person who
-confirmed it; rejecting keeps the entry (and who rejected it) so the sheet never brings it back.
+The Google Sheet sync (payments, costs, opening balances) and the Excel import (opening
+balances) don't write straight into the books. They queue a PendingEntry instead, shown in the
+"Pending" part of Accounting's panels. Until a board member confirms it, the entry counts in no
+balance, report or reminder. Confirming creates the real Payment, Expense or Charge ("Posted")
+and stamps it with the name and email of the person who confirmed it; rejecting keeps the entry
+(and who rejected it) so the sheet never brings it back.
 
-Entries a person types into the app, and money that follows a board member's own decision
-(an approved reimbursement, a finished maintenance task), go straight into the books as before.
+Monthly fees need no confirmation, whether from the sheet or the app's Generate button. Entries
+a person types into the app, and money that follows a board member's own decision (an approved
+reimbursement, a finished maintenance task), also go straight into the books.
 """
 from flask import has_request_context, url_for
 from sqlalchemy import func
@@ -21,6 +23,7 @@ DATE_FIELD = {"payment": "paid_on", "expense": "spent_on", "charge": "due_date"}
 TEXT_FIELD = {"payment": "notes", "expense": "description", "charge": "description"}
 KIND_LABELS = {"payment": _l("Payment"), "expense": _l("Cost"), "charge": _l("Charge")}
 SOURCE_LABELS = {"sheet": _l("Google Sheet"), "excel": _l("Excel import"), "dues": _l("Monthly dues")}
+KINDS = tuple(MODELS)
 
 
 class Clash(ValueError):
@@ -45,14 +48,18 @@ def waiting():
     return db.select(PendingEntry).where(PendingEntry.status == "pending")
 
 
-def count():
-    return db.session.scalar(db.select(func.count(PendingEntry.id)).where(PendingEntry.status == "pending")) or 0
+def listed(kind, unit_id=None):
+    """Waiting entries of one kind ('payment', 'expense' or 'charge'), newest first; one unit's only
+    when unit_id is given."""
+    stmt = waiting().where(PendingEntry.kind == kind)
+    if unit_id is not None:
+        stmt = stmt.where(PendingEntry.unit_id == unit_id)
+    return db.session.scalars(stmt.order_by(PendingEntry.entry_date.desc(), PendingEntry.id.desc())).all()
 
 
 def payments_for(unit_id):
     """A unit's payments that arrived but aren't confirmed yet (shown to its owners as received)."""
-    return db.session.scalars(waiting().where(PendingEntry.unit_id == unit_id, PendingEntry.kind == "payment")
-                              .order_by(PendingEntry.entry_date.desc(), PendingEntry.id.desc())).all()
+    return listed("payment", unit_id)
 
 
 def unit_net(unit_id):
@@ -98,6 +105,13 @@ def confirm(entry, user):
     Raises Clash when the unit already has that month's charge. The caller commits."""
     if entry.status != "pending":
         raise ValueError("This entry was already decided.")
+    record = _post(entry, f"{user.name} ({user.email})")
+    _decide(entry, user, "confirmed")
+    entry.record_id = record.id
+    return record
+
+
+def _post(entry, confirmed_by):
     f = dict(entry.fields or {})
     if entry.kind == "charge" and f.get("period"):
         exists = db.session.scalar(db.select(Charge.id).where(
@@ -117,12 +131,42 @@ def confirm(entry, user):
         f["sheet_key"] = entry.sheet_key
     if entry.source_data and entry.kind in ("payment", "expense"):
         f["source_data"] = entry.source_data
-    record = MODELS[entry.kind](**f, confirmed_by=f"{user.name} ({user.email})", confirmed_at=utcnow())
+    record = MODELS[entry.kind](**f, confirmed_by=confirmed_by, confirmed_at=utcnow() if confirmed_by else None)
     db.session.add(record)
     db.session.flush()
-    _decide(entry, user, "confirmed")
-    entry.record_id = record.id
     return record
+
+
+def confirm_all(kind, user, unit_id=None):
+    """Confirm every waiting entry of a kind (one unit's only when unit_id is given).
+    Returns (confirmed, clashing entries). The caller commits."""
+    done, clashes = 0, []
+    for entry in reversed(listed(kind, unit_id)):  # oldest first
+        try:
+            confirm(entry, user)
+            done += 1
+        except Clash:
+            clashes.append(entry)
+    return done, clashes
+
+
+def post_waiting_fees():
+    """Monthly fees no longer need confirmation: post any an earlier version left waiting.
+    Safe to run at every start-up."""
+    posted = 0
+    for entry in db.session.scalars(waiting().where(PendingEntry.kind == "charge")).all():
+        if (entry.fields or {}).get("kind") != "dues":
+            continue
+        try:
+            record = _post(entry, None)
+            entry.status, entry.record_id = "confirmed", record.id
+        except Clash:  # that month was billed some other way meanwhile
+            entry.status = "rejected"
+        entry.decided_by_name, entry.decided_at = "Automatic (monthly fees need no confirmation)", utcnow()
+        posted += 1
+    if posted:
+        db.session.commit()
+    return posted
 
 
 def reject(entry, user):
@@ -137,7 +181,7 @@ def announce(added, source):
     if not added:
         return
     from . import notify
-    url = url_for("billing.to_confirm") if has_request_context() else "/accounting/to-confirm"
+    url = url_for("billing.index", _anchor="pending") if has_request_context() else "/accounting/#pending"
     label = SOURCE_LABELS.get(source, source)
     title = lazy_ngettext("%(num)s new entry is waiting for confirmation (%(source)s)",
                           "%(num)s new entries are waiting for confirmation (%(source)s)", added, source=label)

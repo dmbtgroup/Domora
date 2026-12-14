@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 23:52+0000\n"
+"POT-Creation-Date: 2026-12-14 01:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,11 +27,11 @@ msgstr ""
 
 #, python-format
 msgid ""
-"%(count)s entry added by the app is waiting for a board member to confirm"
-" it."
+"%(count)s entry from the spreadsheet is pending until a board member "
+"confirms it."
 msgid_plural ""
-"%(count)s entries added by the app are waiting for a board member to "
-"confirm them."
+"%(count)s entries from the spreadsheet are pending until a board member "
+"confirms them."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -202,14 +202,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
-msgid "%(num)s entry confirmed and added to the books."
-msgid_plural "%(num)s entries confirmed and added to the books."
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-format
-msgid "%(num)s entry rejected; it will not be added to the books."
-msgid_plural "%(num)s entries rejected; they will not be added to the books."
+msgid "%(num)s entry confirmed and posted."
+msgid_plural "%(num)s entries confirmed and posted."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1266,7 +1260,17 @@ msgstr ""
 msgid "Condo fees: the current rates end on %(end)s"
 msgstr ""
 
+msgid "Confirm all"
+msgstr ""
+
 msgid "Confirm and load"
+msgstr ""
+
+msgid "Confirm and post"
+msgstr ""
+
+#, python-format
+msgid "Confirm and post all %(num)s pending entries?"
 msgstr ""
 
 msgid "Confirm new password"
@@ -1275,10 +1279,10 @@ msgstr ""
 msgid "Confirm one sync first."
 msgstr ""
 
-msgid "Confirm selected"
+msgid "Confirmed"
 msgstr ""
 
-msgid "Confirmed"
+msgid "Confirmed and posted."
 msgstr ""
 
 #, python-format
@@ -1422,9 +1426,6 @@ msgid "Deadline to pay"
 msgstr ""
 
 msgid "December"
-msgstr ""
-
-msgid "Decision"
 msgstr ""
 
 msgid "Decision recorded and the owner notified."
@@ -2283,6 +2284,9 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
+msgid "Money spent; enter a refund as a negative amount."
+msgstr ""
+
 msgid "Month"
 msgstr ""
 
@@ -2523,9 +2527,6 @@ msgid ""
 "Connect a Postgres database (DATABASE_URL) to keep data."
 msgstr ""
 
-msgid "No decisions yet."
-msgstr ""
-
 msgid "No documents yet."
 msgstr ""
 
@@ -2707,10 +2708,10 @@ msgstr ""
 msgid "Nothing is saved until you confirm each dataset on the next page."
 msgstr ""
 
-msgid "Nothing is waiting for confirmation."
+msgid "Nothing owed"
 msgstr ""
 
-msgid "Nothing owed"
+msgid "Nothing pending."
 msgstr ""
 
 msgid "Nothing uploaded yet."
@@ -2746,6 +2747,9 @@ msgstr ""
 msgid "On %(when)s UTC."
 msgstr ""
 
+msgid "Once confirmed, charges are posted to each unit's account (see By unit)."
+msgstr ""
+
 msgid ""
 "One home-insurance policy, including civil liability, covers the unit's "
 "owners together:"
@@ -2764,9 +2768,6 @@ msgid "One vote per person"
 msgstr ""
 
 msgid "One vote per unit (a unit's owners split it)"
-msgstr ""
-
-msgid "Only board members can confirm or reject entries."
 msgstr ""
 
 msgid ""
@@ -3024,13 +3025,6 @@ msgstr ""
 msgid "Payments − costs since"
 msgstr ""
 
-msgid ""
-"Payments, costs and charges the app added on its own (Google Sheet, Excel"
-" import, monthly dues). They count in no balance or report until a board "
-"member confirms them. Owners see their waiting payments as received, "
-"waiting for confirmation."
-msgstr ""
-
 msgid "Pending"
 msgstr ""
 
@@ -3137,6 +3131,9 @@ msgid "Post comment"
 msgstr ""
 
 msgid "Post notice"
+msgstr ""
+
+msgid "Posted"
 msgstr ""
 
 msgid "President"
@@ -3280,7 +3277,9 @@ msgstr ""
 msgid "Received, waiting for board confirmation"
 msgstr ""
 
-msgid "Recently decided"
+msgid ""
+"Received, waiting for board confirmation: not in the balance until a "
+"board member confirms it."
 msgstr ""
 
 msgid "Record a payment"
@@ -3383,13 +3382,13 @@ msgstr ""
 msgid "Reimbursements waiting for you"
 msgstr ""
 
-msgid "Reject selected"
+msgid "Reject"
 msgstr ""
 
-msgid "Reject the selected entries? They will not be added to the books."
+msgid "Reject this entry? It will not be added to the books."
 msgstr ""
 
-msgid "Rejected"
+msgid "Rejected; it will not be added to the books."
 msgstr ""
 
 #, python-format
@@ -3646,19 +3645,10 @@ msgstr ""
 msgid "See all the details"
 msgstr ""
 
-msgid "Select"
-msgstr ""
-
 msgid "Select a unit, or mark this as a common-area issue."
 msgstr ""
 
 msgid "Select a unit."
-msgstr ""
-
-msgid "Select all"
-msgstr ""
-
-msgid "Select at least one entry."
 msgstr ""
 
 msgid "Select unit…"
@@ -4155,6 +4145,9 @@ msgstr ""
 msgid "Total for the period"
 msgstr ""
 
+msgid "Total pending"
+msgstr ""
+
 #, python-format
 msgid "Total · %(method)s"
 msgstr ""
@@ -4373,9 +4366,6 @@ msgid "Voting closed. Voters can now see the results."
 msgstr ""
 
 msgid "Voting is closed."
-msgstr ""
-
-msgid "Waiting"
 msgstr ""
 
 msgid "Waiting for confirmation"
@@ -4600,10 +4590,6 @@ msgstr ""
 
 #, python-format
 msgid "by %(quote_decided_by)s, %(quote_decided_at)s"
-msgstr ""
-
-#, python-format
-msgid "by %(who)s on %(when)s UTC"
 msgstr ""
 
 msgid "by share"

@@ -1,0 +1,34 @@
+{# The "Pending" part of an Accounting panel (Payments, Costs or Charges), shown above its "Posted" part.
+   entries: waiting PendingEntry rows of one kind. Board members get Confirm / Reject / Edit on each
+   row and Confirm all; everyone else only sees them. #}
+{% from "_icons.html" import icon_link, icon_post %}
+{% macro pending_part(entries, kind, show_unit=False, unit_id=None, compact_dates=False) %}
+{% set can_decide = current_user.is_admin %}
+<div class="pending-part">
+  <h3 class="part-label pending-label">{% trans %}Pending{% endtrans %} <span class="muted count">{{ entries|length }}</span></h3>
+  {% if entries %}
+  <table class="pending-table">
+    <thead><tr><th>{% trans %}Date{% endtrans %}</th>{% if show_unit %}<th>{% trans %}Unit{% endtrans %}</th>{% endif %}<th>{% trans %}Details{% endtrans %}</th><th class="num">{% trans %}Amount{% endtrans %}</th>{% if can_decide %}<th class="row-del"><span class="sr-only">{% trans %}Actions{% endtrans %}</span></th>{% endif %}</tr></thead>
+    <tbody>{% for e in entries %}
+      <tr><td class="nowrap">{{ e.entry_date|fdate('short' if compact_dates else 'iso') }}</td>
+        {% if show_unit %}<td>{{ e.unit.number if e.unit else '—' }}</td>{% endif %}
+        <td class="muted">{{ (e.description or '—')|truncate(40) }}{% if (e.fields or {}).get('method') == 'purchase credit' %} <span class="tag">{% trans %}credit{% endtrans %}</span>{% endif %}
+          {% if e.source_data and e.source_data.row %}<span class="tag" title="{{ _('Google Sheet') }}">{% trans row=e.source_data.row %}row {{ row }}{% endtrans %}</span>{% elif e.source == 'excel' %}<span class="tag">{% trans %}Excel import{% endtrans %}</span>{% endif %}</td>
+        <td class="num">{{ e.shown_cents|money }}</td>
+        {% if can_decide %}<td class="row-del nowrap">{{ icon_post('check', url_for('billing.confirm_entry', entry_id=e.id, back=here()), _('Confirm and post'), cls='small ok') }}{{ icon_link('pencil', url_for('billing.edit_pending', entry_id=e.id, back=here()), _('Edit before confirming'), cls='small') }}{{ icon_post('x', url_for('billing.reject_entry', entry_id=e.id, back=here()), _('Reject'), confirm=_('Reject this entry? It will not be added to the books.'), cls='danger small') }}</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+    <tfoot><tr><th colspan="{{ 3 if show_unit else 2 }}">{% trans %}Total pending{% endtrans %}</th><th class="num">{{ entries|sum(attribute='shown_cents')|money }}</th>{% if can_decide %}<th></th>{% endif %}</tr></tfoot>
+  </table>
+  {% if can_decide and entries|length > 1 %}
+  <form method="post" action="{{ url_for('billing.confirm_all', back=here()) }}" class="inline pending-all"
+        onsubmit="return confirm({{ _('Confirm and post all %(num)s pending entries?', num=entries|length)|string|tojson|forceescape }})">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ kind }}">
+    {% if unit_id %}<input type="hidden" name="unit_id" value="{{ unit_id }}">{% endif %}
+    <button class="btn small">{% trans %}Confirm all{% endtrans %}</button>
+  </form>
+  {% endif %}
+  {% if not can_decide and kind == 'payment' %}<p class="muted">{% trans %}Received, waiting for board confirmation: not in the balance until a board member confirms it.{% endtrans %}</p>{% endif %}
+  {% else %}<p class="muted">{% trans %}Nothing pending.{% endtrans %}</p>{% endif %}
+</div>
+<h3 class="part-label">{% trans %}Posted{% endtrans %}</h3>
+{% endmacro %}

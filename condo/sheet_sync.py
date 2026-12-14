@@ -2,8 +2,9 @@
 
 The sheet is the transaction log. A sync adds the rows that haven't been synced yet
 (opening balances, monthly fees, payments, purchase credits and building expenses),
-recognising each row by its key (see entry_keys). New rows wait for a board member to
-confirm them before they reach the books (see pending.py). Rows already synced are left as
+recognising each row by its key (see entry_keys). New payments, costs and opening balances
+wait for a board member to confirm them before they reach the books (see pending.py);
+monthly fees go straight in. Rows already synced are left as
 they are in the app, so an entry edited or deleted in the app stays that way.
 Entries typed into the app by hand are never touched.
 
@@ -457,8 +458,12 @@ def apply(plan):
                 continue
             taken.add((unit.id, kind, period))
             added += 1
-            queued += _book("charge", confirmed, unit=unit, kind=kind, period=period, due_date=when, origin=ORIGIN,
-                                sheet_key=e["key"], amount_cents=e["amount_cents"], description=_truncate(note, 255))
+            values = dict(unit=unit, kind=kind, period=period, due_date=when, origin=ORIGIN, sheet_key=e["key"],
+                          amount_cents=e["amount_cents"], description=_truncate(note, 255))
+            if kind == "dues":  # monthly fees need no confirmation
+                db.session.add(Charge(**values))
+            else:
+                queued += _book("charge", confirmed, **values)
         else:
             method = "purchase credit" if e["category"] == "credit" else (
                 "bank transfer" if "interac" in e["source"].lower() else "other")

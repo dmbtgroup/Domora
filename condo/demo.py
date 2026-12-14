@@ -102,7 +102,7 @@ def _fill(c, units, board, today, fiscal_start):
         months.append(m)
         m = add_months(m, 1)
     for month in months:
-        generate_dues(month.year, month.month, confirmed=True)
+        generate_dues(month.year, month.month)
     late = {"104": 2, "203": 1}  # months behind
     for number, unit in units.items():
         for month in months[:len(months) - late.get(number, 0)]:
