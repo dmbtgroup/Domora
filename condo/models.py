@@ -636,7 +636,14 @@ class PendingEntry(db.Model):
 
     @property
     def decided_by(self):
-        return f"{self.decided_by_name} ({self.decided_by_email})" if self.decided_by_name else None
+        if not self.decided_by_email:
+            return self.decided_by_name
+        return f"{self.decided_by_name} ({self.decided_by_email})"
+
+    @property
+    def shown_cents(self):
+        """The amount as its panel shows it: a cost as money spent (positive), like Expense.cost_cents."""
+        return -self.amount_cents if self.kind == "expense" else self.amount_cents
 
 
 class HandoffNonce(db.Model):

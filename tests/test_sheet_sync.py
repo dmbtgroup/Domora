@@ -75,9 +75,10 @@ def test_apply_rebuilds_sheet_entries_and_keeps_manual_ones(app):
     summary = sheet_sync.apply(sheet_sync.parse(make_sheet()))
     u101 = db.session.scalar(db.select(Unit).where(Unit.number == "101"))
     assert u101.owner_name == "Alice Chen" and u101.monthly_fee_cents == 40000
-    # Nothing from the sheet is in the books until a board member confirms it...
-    assert u101.balance == -1000 and db.session.scalar(db.select(db.func.count(Expense.id))) == 0
-    assert summary["pending"] == summary["added"] > 0
+    # Only the monthly fee is in the books; the rest waits until a board member confirms it...
+    assert u101.balance == 40000 - 1000 and db.session.scalar(db.select(db.func.count(Expense.id))) == 0
+    assert db.session.scalar(db.select(Charge).where(Charge.unit_id == u101.id)).kind == "dues"
+    assert 0 < summary["pending"] < summary["added"]  # monthly fees are added without waiting
     # ...but the cross-check with the sheet counts what is waiting.
     assert summary["mismatches"] == ["Unit 101: the app shows $40.00 (including entries waiting for confirmation) "
                                      "but the sheet's Balances tab says $50.00."]

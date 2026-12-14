@@ -74,34 +74,26 @@ def _sum(column, *where):
     return db.session.scalar(db.select(db.func.coalesce(db.func.sum(column), 0)).where(*where))
 
 
-def generate_dues(year, month, due_day=1, confirmed=False):
-    """Queue a monthly dues charge for every unit with a fee, for a board member to confirm
-    (see pending.py). Idempotent per period: units already billed, or waiting, are skipped.
-    `confirmed=True` writes the charges straight into the books (demo and sample data only).
+def generate_dues(year, month, due_day=1):
+    """Create a monthly dues charge for every unit with a fee. Idempotent per period.
+    Monthly fees need no board confirmation (see pending.py).
 
     Returns (created_count, skipped_count).
     """
-    from .. import pending
     period = f"{year:04d}-{month:02d}"
     due = date(year, month, min(due_day, calendar.monthrange(year, month)[1]))
     label = f"Monthly dues — {calendar.month_name[month]} {year}"
     existing = set(db.session.scalars(
         db.select(Charge.unit_id).where(Charge.kind == "dues", Charge.period == period)
     ))
-    existing |= {unit_id for unit_id, kind, p in pending.waiting_charges() if kind == "dues" and p == period}
     created = skipped = 0
     for unit in db.session.scalars(db.select(Unit).where(Unit.monthly_fee_cents > 0)):
         if unit.id in existing:
             skipped += 1
             continue
-        values = dict(kind="dues", period=period, description=label, amount_cents=unit.monthly_fee_cents, due_date=due)
-        if confirmed:
-            db.session.add(Charge(unit_id=unit.id, **values))
-        else:
-            pending.queue("charge", "dues", unit_id=unit.id, **values)
+        db.session.add(Charge(unit_id=unit.id, kind="dues", period=period, description=label,
+                              amount_cents=unit.monthly_fee_cents, due_date=due))
         created += 1
-    if not confirmed:
-        pending.announce(created, "dues")
     db.session.commit()
     return created, skipped
 
@@ -192,9 +184,10 @@ def index():
         plan = _latest_plan()
         sheet_clashes = len(sheet_sync.clashing_entries(plan)) if plan else 0
     from .. import pending as pending_entries
-    to_confirm = pending_entries.count() if scope == "all" else 0
+    waiting = {k: pending_entries.listed(k) if scope == "all" else [] for k in pending_entries.KINDS}
     return render_template("billing/index.html", period=period, pending_reimbursements=pending, scope=scope,
-                           to_confirm=to_confirm,
+                           to_confirm=sum(len(v) for v in waiting.values()), pending_payments=waiting["payment"],
+                           pending_costs=waiting["expense"], pending_charges=waiting["charge"],
                            sheet_clashes=sheet_clashes, bank=bank,
                            all_units=units, unit=None, payments=payments, costs=costs,
                            paid_total=paid_total, cost_total=cost_total, categories=categories, months=months,
@@ -224,7 +217,8 @@ def _unit_view(unit, period, scope):
     from .. import pending
     return render_template("billing/unit_view.html", fees=unit_summary(unit, period["year"]), period=period, unit=unit, scope=scope, all_units=all_units,
                            charges=charges, payments=payments, billed=billed, opening=opening, paid=paid,
-                           months=months, today=date.today(), waiting=pending.payments_for(unit.id))
+                           months=months, today=date.today(), pending_payments=pending.listed("payment", unit.id),
+                           pending_charges=pending.listed("charge", unit.id) if scope == "all" else [])
 
 
 @bp.route("/costs/new", methods=["GET", "POST"])
@@ -343,9 +337,9 @@ def generate():
         flash(_("Choose a valid billing month."), "error")
         return redirect(url_for("billing.index"))
     created, skipped = generate_dues(year, month)
-    msg = f"Dues for {created} unit(s) are waiting for a board member to confirm them."
+    msg = f"Generated dues for {created} unit(s)."
     if skipped:
-        msg += f" {skipped} unit(s) were already billed (or waiting) for that month."
+        msg += f" {skipped} unit(s) were already billed for that month."
     flash(msg, "success")
     return redirect(url_for("billing.index"))
 

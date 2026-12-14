@@ -7,7 +7,7 @@ from condo.models import Booking, Charge, MaintenanceRequest, Payment, Unit, Use
 from condo.utils import money, parse_money
 from condo.views.billing import generate_dues
 
-from .conftest import confirm_all, login
+from .conftest import login
 
 
 def unit(number):
@@ -158,16 +158,12 @@ def test_admin_cannot_demote_self(admin_client):
 
 def test_generate_dues_is_idempotent(app):
     assert generate_dues(2026, 3) == (2, 0)  # unit 201 has no fee
-    assert generate_dues(2026, 3) == (0, 2)  # already waiting for confirmation
-    assert unit("101").balance == 0  # not in the books until a board member confirms
-    confirm_all()
     assert generate_dues(2026, 3) == (0, 2)
     assert unit("101").balance == 40000
 
 
 def test_generate_dues_clamps_due_day(app):
     generate_dues(2026, 2, due_day=31)
-    confirm_all()
     charge = db.session.scalar(db.select(Charge).where(Charge.period == "2026-02"))
     assert charge.due_date == date(2026, 2, 28)
 
@@ -176,7 +172,6 @@ def test_payment_and_ledger(admin_client):
     u = unit("101")
     generate_dues(2026, 1)
     generate_dues(2026, 2)
-    confirm_all()
     resp = admin_client.post("/accounting/payments/new", data={"unit_id": str(u.id), "amount": "500",
                                                             "paid_on": "2026-02-05", "method": "check",
                                                             "reference": "1001"})

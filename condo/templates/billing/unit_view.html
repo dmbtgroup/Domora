@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon_link, icon_post %}
 {% from "_macros.html" import balance %}
+{% from "billing/_pending.html" import pending_part with context %}
 {% block title %}{% trans number=unit.number, label=period.label %}Accounting · Unit {{ number }} · {{ label }}{% endtrans %}{% endblock %}
 {% set can_edit = current_user.can('accounting_edit') %}
 {% block content %}
@@ -22,7 +23,6 @@
   <div class="stat"><span>{{ balance(unit.balance) }}</span>{{ _('Owed today') if unit.balance > 0 else _('In credit today') if unit.balance < 0 else _('Balance today') }}</div>
   <div class="stat"><span>{{ unit.monthly_fee_cents|money }}</span>{% trans %}Monthly fee{% endtrans %}</div>
 </div>
-{% include "billing/_waiting.html" %}
 
 <div class="grid two">
   <section class="card">
@@ -51,6 +51,7 @@
   <section class="card panel-out">
     <div class="card-head"><h2>{% trans %}Charges{% endtrans %} <span class="muted count">{{ charges|length }}</span></h2>
       <span class="head-tools"><span>{{ (billed + opening)|money }}</span>{% if can_edit %}{{ icon_link('plus', url_for('billing.new_charge', unit_id=unit.id), _('Add charge'), cls='primary') }}{% endif %}</span></div>
+    {% if scope == 'all' %}{{ pending_part(pending_charges, 'charge', unit_id=unit.id, compact_dates=period.view == 'month') }}{% endif %}
     {% if charges %}<table>
       <thead><tr>{% if can_edit %}<th class="row-actions-h"><span class="sr-only">{% trans %}Actions{% endtrans %}</span></th>{% endif %}<th>{% trans %}Date{% endtrans %}</th><th>{% trans %}Description{% endtrans %}</th><th class="num">{% trans %}Amount{% endtrans %}</th></tr></thead>
       <tbody>{% for c in charges %}
@@ -63,6 +64,7 @@
   <section class="card panel-in">
     <div class="card-head"><h2>{% trans %}Payments{% endtrans %} <span class="muted count">{{ payments|length }}</span></h2>
       <span class="head-tools"><span class="credit">{{ paid|money }}</span>{% if can_edit %}{{ icon_link('plus', url_for('billing.new_payment', unit_id=unit.id), _('Record payment'), cls='primary') }}{% endif %}</span></div>
+    {{ pending_part(pending_payments, 'payment', unit_id=unit.id, compact_dates=period.view == 'month') }}
     {% if payments %}<table>
       <thead><tr>{% if can_edit %}<th class="row-actions-h"><span class="sr-only">{% trans %}Actions{% endtrans %}</span></th>{% endif %}<th>{% trans %}Date{% endtrans %}</th><th>{% trans %}Details{% endtrans %}</th><th class="num">{% trans %}Amount{% endtrans %}</th></tr></thead>
       <tbody>{% for p in payments %}

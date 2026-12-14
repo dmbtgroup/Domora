@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 23:52+0000\n"
+"POT-Creation-Date: 2026-12-14 01:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -27,10 +27,10 @@ msgid "%(back)s by %(settled_by)s on %(settled_at)s"
 msgstr "%(back)s par %(settled_by)s le %(settled_at)s"
 
 #, python-format
-msgid "%(count)s entry added by the app is waiting for a board member to confirm it."
-msgid_plural "%(count)s entries added by the app are waiting for a board member to confirm them."
-msgstr[0] "%(count)s entrée ajoutée par l'application attend la confirmation d'un membre du conseil."
-msgstr[1] "%(count)s entrées ajoutées par l'application attendent la confirmation d'un membre du conseil."
+msgid "%(count)s entry from the spreadsheet is pending until a board member confirms it."
+msgid_plural "%(count)s entries from the spreadsheet are pending until a board member confirms them."
+msgstr[0] "%(count)s entrée de la feuille de calcul est en attente jusqu'à ce qu'un membre du conseil la confirme."
+msgstr[1] "%(count)s entrées de la feuille de calcul sont en attente jusqu'à ce qu'un membre du conseil les confirme."
 
 #, python-format
 msgid "%(count)s old entry blocks the sheet"
@@ -187,16 +187,10 @@ msgstr[0] "%(num)s chambre"
 msgstr[1] "%(num)s chambres"
 
 #, python-format
-msgid "%(num)s entry confirmed and added to the books."
-msgid_plural "%(num)s entries confirmed and added to the books."
-msgstr[0] "%(num)s entrée confirmée et ajoutée aux livres."
-msgstr[1] "%(num)s entrées confirmées et ajoutées aux livres."
-
-#, python-format
-msgid "%(num)s entry rejected; it will not be added to the books."
-msgid_plural "%(num)s entries rejected; they will not be added to the books."
-msgstr[0] "%(num)s entrée rejetée ; elle ne sera pas ajoutée aux livres."
-msgstr[1] "%(num)s entrées rejetées ; elles ne seront pas ajoutées aux livres."
+msgid "%(num)s entry confirmed and posted."
+msgid_plural "%(num)s entries confirmed and posted."
+msgstr[0] "%(num)s entrée confirmée et comptabilisée."
+msgstr[1] "%(num)s entrées confirmées et comptabilisées."
 
 #, python-format
 msgid "%(num)s file attached."
@@ -1209,8 +1203,18 @@ msgstr "Frais de condo enregistrés pour la période du %(start)s au %(end)s : %
 msgid "Condo fees: the current rates end on %(end)s"
 msgstr "Frais de condo : les tarifs actuels prennent fin le %(end)s"
 
+msgid "Confirm all"
+msgstr "Tout confirmer"
+
 msgid "Confirm and load"
 msgstr "Confirmer et charger"
+
+msgid "Confirm and post"
+msgstr "Confirmer et comptabiliser"
+
+#, python-format
+msgid "Confirm and post all %(num)s pending entries?"
+msgstr "Confirmer et comptabiliser les %(num)s entrées en attente ?"
 
 msgid "Confirm new password"
 msgstr "Confirmer le nouveau mot de passe"
@@ -1218,11 +1222,11 @@ msgstr "Confirmer le nouveau mot de passe"
 msgid "Confirm one sync first."
 msgstr "Confirmez d’abord une synchronisation."
 
-msgid "Confirm selected"
-msgstr "Confirmer la sélection"
-
 msgid "Confirmed"
 msgstr "Confirmée"
+
+msgid "Confirmed and posted."
+msgstr "Confirmée et comptabilisée."
 
 #, python-format
 msgid "Confirmed by %(who)s"
@@ -1366,9 +1370,6 @@ msgstr "Date limite de paiement"
 
 msgid "December"
 msgstr "décembre"
-
-msgid "Decision"
-msgstr "Décision"
 
 msgid "Decision recorded and the owner notified."
 msgstr "Décision enregistrée et copropriétaire avisé."
@@ -2191,6 +2192,9 @@ msgstr "Message"
 msgid "Method"
 msgstr "Mode"
 
+msgid "Money spent; enter a refund as a negative amount."
+msgstr "Montant dépensé; inscrivez un remboursement en négatif."
+
 msgid "Month"
 msgstr "Mois"
 
@@ -2423,9 +2427,6 @@ msgstr "Aucune dépense enregistrée pour %(label)s."
 msgid "No database is connected, so changes are temporary and will be lost. Connect a Postgres database (DATABASE_URL) to keep data."
 msgstr "Aucune base de données n’est connectée : les modifications sont temporaires et seront perdues. Connectez une base Postgres (DATABASE_URL) pour conserver les données."
 
-msgid "No decisions yet."
-msgstr "Aucune décision pour l'instant."
-
 msgid "No documents yet."
 msgstr "Aucun document pour l’instant."
 
@@ -2601,11 +2602,11 @@ msgstr "Rien n’est encore facturé. Après l’enregistrement, vous pourrez v�
 msgid "Nothing is saved until you confirm each dataset on the next page."
 msgstr "Rien n’est enregistré tant que vous n’avez pas confirmé chaque ensemble de données à la page suivante."
 
-msgid "Nothing is waiting for confirmation."
-msgstr "Rien n'attend de confirmation."
-
 msgid "Nothing owed"
 msgstr "Rien à payer"
+
+msgid "Nothing pending."
+msgstr "Rien en attente."
 
 msgid "Nothing uploaded yet."
 msgstr "Rien de téléversé pour l’instant."
@@ -2638,6 +2639,9 @@ msgstr "Activé"
 msgid "On %(when)s UTC."
 msgstr "Le %(when)s UTC."
 
+msgid "Once confirmed, charges are posted to each unit's account (see By unit)."
+msgstr "Une fois confirmés, les frais sont portés au compte de chaque unité (voir Par unité)."
+
 msgid "One home-insurance policy, including civil liability, covers the unit's owners together:"
 msgstr "Une seule police d’assurance habitation, incluant la responsabilité civile, couvre ensemble les copropriétaires de l’unité :"
 
@@ -2655,9 +2659,6 @@ msgstr "Une voix par personne"
 
 msgid "One vote per unit (a unit's owners split it)"
 msgstr "Une voix par unité (partagée entre ses copropriétaires)"
-
-msgid "Only board members can confirm or reject entries."
-msgstr "Seuls les membres du conseil peuvent confirmer ou rejeter des entrées."
 
 msgid "Only one owner needs to file it; the others are covered by the same policy."
 msgstr "Un seul copropriétaire doit la déposer; les autres sont couverts par la même police."
@@ -2907,9 +2908,6 @@ msgstr "Paiements reçus · %(label)s"
 msgid "Payments − costs since"
 msgstr "Paiements − dépenses depuis"
 
-msgid "Payments, costs and charges the app added on its own (Google Sheet, Excel import, monthly dues). They count in no balance or report until a board member confirms them. Owners see their waiting payments as received, waiting for confirmation."
-msgstr "Paiements, coûts et frais ajoutés automatiquement par l'application (feuille Google, import Excel, frais mensuels). Ils ne comptent dans aucun solde ni rapport tant qu'un membre du conseil ne les a pas confirmés. Les propriétaires voient leurs paiements en attente comme reçus, en attente de confirmation."
-
 msgid "Pending"
 msgstr "En attente"
 
@@ -3013,6 +3011,9 @@ msgstr "Publier le commentaire"
 
 msgid "Post notice"
 msgstr "Publier un avis"
+
+msgid "Posted"
+msgstr "Comptabilisé"
 
 msgid "President"
 msgstr "Président"
@@ -3153,8 +3154,8 @@ msgstr "Reçus / facture (PDF ou photos, 4 Mo maximum chacun)"
 msgid "Received, waiting for board confirmation"
 msgstr "Reçus, en attente de confirmation du conseil"
 
-msgid "Recently decided"
-msgstr "Décisions récentes"
+msgid "Received, waiting for board confirmation: not in the balance until a board member confirms it."
+msgstr "Reçu, en attente de confirmation du conseil : pas dans le solde tant qu'un membre du conseil ne l'a pas confirmé."
 
 msgid "Record a payment"
 msgstr "Enregistrer un paiement"
@@ -3254,14 +3255,14 @@ msgstr "Remboursements"
 msgid "Reimbursements waiting for you"
 msgstr "Remboursements qui vous attendent"
 
-msgid "Reject selected"
-msgstr "Rejeter la sélection"
+msgid "Reject"
+msgstr "Rejeter"
 
-msgid "Reject the selected entries? They will not be added to the books."
-msgstr "Rejeter les entrées sélectionnées ? Elles ne seront pas ajoutées aux livres."
+msgid "Reject this entry? It will not be added to the books."
+msgstr "Rejeter cette entrée ? Elle ne sera pas ajoutée aux livres."
 
-msgid "Rejected"
-msgstr "Rejetée"
+msgid "Rejected; it will not be added to the books."
+msgstr "Rejetée; elle ne sera pas ajoutée aux livres."
 
 #, python-format
 msgid "Reminder: vote on “%(title)s” before %(when)s"
@@ -3515,20 +3516,11 @@ msgstr "Sécurité et incendie"
 msgid "See all the details"
 msgstr "Voir tous les détails"
 
-msgid "Select"
-msgstr "Sélectionner"
-
 msgid "Select a unit, or mark this as a common-area issue."
 msgstr "Choisissez une unité, ou indiquez qu’il s’agit d’une partie commune."
 
 msgid "Select a unit."
 msgstr "Choisissez une unité."
-
-msgid "Select all"
-msgstr "Tout sélectionner"
-
-msgid "Select at least one entry."
-msgstr "Sélectionnez au moins une entrée."
 
 msgid "Select unit…"
 msgstr "Choisir une unité…"
@@ -3978,6 +3970,9 @@ msgstr "Montant total"
 msgid "Total for the period"
 msgstr "Total pour la période"
 
+msgid "Total pending"
+msgstr "Total en attente"
+
 #, python-format
 msgid "Total · %(method)s"
 msgstr "Total · %(method)s"
@@ -4185,9 +4180,6 @@ msgstr "Vote fermé. Les votants peuvent maintenant voir les résultats."
 
 msgid "Voting is closed."
 msgstr "Le vote est fermé."
-
-msgid "Waiting"
-msgstr "En attente"
 
 msgid "Waiting for confirmation"
 msgstr "En attente de confirmation"
@@ -4397,10 +4389,6 @@ msgstr "par %(owner_decision_by)s le %(owner_decision_at)s"
 #, python-format
 msgid "by %(quote_decided_by)s, %(quote_decided_at)s"
 msgstr "par %(quote_decided_by)s, %(quote_decided_at)s"
-
-#, python-format
-msgid "by %(who)s on %(when)s UTC"
-msgstr "par %(who)s le %(when)s UTC"
 
 msgid "by share"
 msgstr "selon la quote-part"

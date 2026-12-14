@@ -19,11 +19,12 @@
     <label>{% trans %}Date{% endtrans %} <input type="date" name="entry_date" required value="{{ request.form.get('entry_date', entry.entry_date.isoformat()) }}"></label>
   </div>
   <label>{% trans %}Description{% endtrans %} <input name="description" {{ 'required' if entry.kind != 'payment' }} value="{{ request.form.get('description', entry.description or '') }}"></label>
-  <label>{% trans %}Amount{% endtrans %} <span class="money-input"><input name="amount" inputmode="decimal" required value="{{ request.form.get('amount', '%.2f'|format(entry.amount_cents / 100)) }}"></span></label>
+  <label>{% trans %}Amount{% endtrans %} <span class="money-input"><input name="amount" inputmode="decimal" required value="{{ request.form.get('amount', '%.2f'|format(entry.shown_cents / 100)) }}"></span>
+    {% if entry.kind == 'expense' %}<small class="muted">{% trans %}Money spent; enter a refund as a negative amount.{% endtrans %}</small>{% endif %}</label>
   <div class="form-actions">
     <button class="btn primary" name="then" value="confirm">{% trans %}Save and confirm{% endtrans %}</button>
     <button class="btn" name="then" value="save">{% trans %}Save, confirm later{% endtrans %}</button>
-    <a href="{{ url_for('billing.to_confirm') }}">{% trans %}Cancel{% endtrans %}</a>
+    <a href="{{ safe_back() or url_for('billing.index', _anchor='pending') }}">{% trans %}Cancel{% endtrans %}</a>
   </div>
 </form>
 {% endblock %}

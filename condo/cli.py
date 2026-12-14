@@ -23,6 +23,8 @@ def bootstrap():
         db.session.commit()
     recategorize_costs()
     db.session.commit()
+    from .pending import post_waiting_fees
+    post_waiting_fees()  # monthly fees queued by an earlier version need no confirmation
     email = (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
     password = os.environ.get("ADMIN_PASSWORD") or ""
     if not email or len(password) < 8:
@@ -123,7 +125,7 @@ def seed_demo_data():
         y, m = today.year, today.month - back
         while m < 1:
             y, m = y - 1, m + 12
-        generate_dues(y, m, confirmed=True)
+        generate_dues(y, m)
 
     # Most units are paid up for earlier months; a couple are behind.
     for i, unit in enumerate(units):
